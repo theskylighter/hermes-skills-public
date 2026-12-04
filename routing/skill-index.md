@@ -39,6 +39,7 @@ Total active published skills: 115
 | `cron-job-management` | `skills/cron-job-management/SKILL.md` | "Debug Hermes cron jobs: status, logs, testing." |
 | `cron-scheduler` | `skills/cron-scheduler/SKILL.md` | "Schedule, run, and manage durable cron jobs in Hermes." |
 | `daily-task-management` | `skills/daily-task-management/SKILL.md` | "Manage daily plans, logs, drift, and adaptive nudges." |
+| `desktop-otp-login` | `skills/devops/desktop-otp-login/SKILL.md` | "Use when signing in with an emailed code on screen." |
 | `oom-gpu-memory-guard` | `skills/devops/oom-gpu-memory-guard/SKILL.md` | "Use when a system freeze/OOM occurs on a low-VRAM GPU." |
 | `sdlc-review` | `skills/devops/sdlc-review/SKILL.md` | Review Kanban handoffs and route verified outcomes. |
 | `sysaudit` | `skills/devops/sysaudit/SKILL.md` | "Use when the user asks about system health, what's broken/failing on the laptop, crash-looping services, silent errors, disk space, or 'last night's audit'.... |
@@ -104,7 +105,6 @@ Total active published skills: 115
 | `node-inspect-debugger` | `skills/software-development/node-inspect-debugger/SKILL.md` | "Debug Node.js via --inspect + Chrome DevTools Protocol CLI." |
 | `ooad-course-project-builder` | `skills/software-development/ooad-course-project-builder/SKILL.md` | "Build a C++ OOAD course project with UML diagrams." |
 | `python-debugpy` | `skills/software-development/python-debugpy/SKILL.md` | "Debug Python: pdb REPL + debugpy remote (DAP)." |
-| `rea-reverse-engineering` | `skills/software-development/rea-reverse-engineering/SKILL.md` | "Use when reverse-engineering apps or binaries with REA." |
 | `requesting-code-review` | `skills/software-development/requesting-code-review/SKILL.md` | "Pre-commit review: security scan, quality gates, auto-fix." |
 | `simplify-code` | `skills/software-development/simplify-code/SKILL.md` | "Parallel 4-agent cleanup of recent code changes." |
 | `spike` | `skills/software-development/spike/SKILL.md` | "Throwaway experiments to validate an idea before build." |

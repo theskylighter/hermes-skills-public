@@ -289,6 +289,15 @@
   },
   {
     "category": "devops",
+    "description": "\"Use when signing in with an emailed code on screen.\"",
+    "name": "desktop-otp-login",
+    "original_path_key": "devops/desktop-otp-login",
+    "path": "skills/devops/desktop-otp-login/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
+    "category": "devops",
     "description": "\"Use when a system freeze/OOM occurs on a low-VRAM GPU.\"",
     "name": "oom-gpu-memory-guard",
     "original_path_key": "devops/oom-gpu-memory-guard",
@@ -869,15 +878,6 @@
     "name": "python-debugpy",
     "original_path_key": "software-development/python-debugpy",
     "path": "skills/software-development/python-debugpy/SKILL.md",
-    "security_review": true,
-    "triggers": []
-  },
-  {
-    "category": "software-development",
-    "description": "\"Use when reverse-engineering apps or binaries with REA.\"",
-    "name": "rea-reverse-engineering",
-    "original_path_key": "software-development/rea-reverse-engineering",
-    "path": "skills/software-development/rea-reverse-engineering/SKILL.md",
     "security_review": true,
     "triggers": []
   },

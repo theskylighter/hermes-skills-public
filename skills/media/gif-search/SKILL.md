@@ -89,3 +89,46 @@ Each result has multiple formats under `.media_formats`:
 - URL-encode the query: spaces as `+`, special chars as `%XX`
 - For sending in chat, `tinygif` URLs are lighter weight
 - GIF URLs can be used directly in markdown: `![alt](url)`
+
+## Discord Bot Delivery — Upload Files, Not Links
+
+**Discord does not reliably unfurl GIF URLs in bot messages.** The URL renders as a plain link, not an embedded GIF. Always download the GIF first, then upload as an attachment via `discord_upload.py`:
+
+```bash
+# 1. Search Tenor (requires TENOR_API_KEY)
+URL=$(curl -s "https://tenor.googleapis.com/v2/search?q=thumbs+up&limit=1&key=${TENOR_API_KEY}" | jq -r '.results[0].media_formats.gif.url')
+
+# 2. Download the actual GIF file
+curl -sL "$URL" -o /tmp/reaction.gif
+
+# 3. Verify it's a real GIF (not HTML/error page)
+file /tmp/reaction.gif  # should show "GIF image data"
+
+# 4. Upload via discord_upload.py (from discord-api-posting skill)
+GATEWAY_VENV="~/.hermes/installs/67ba33e99c4533f3/environments/0b64281931784c4c8c667812bfc5db02/venv/bin/python"
+DISCORD_UPLOAD_CONTENT="Reaction GIF" \
+  "$GATEWAY_VENV" ~/.hermes/skills/discord-api-posting/scripts/discord_upload.py CHANNEL_ID /tmp/reaction.gif
+```
+
+## GIPHY Fallback (No API Key Needed)
+
+If `TENOR_API_KEY` is not set, use known-working GIPHY URLs:
+
+```bash
+# Known GIPHY IDs that work reliably
+curl -sL "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif" -o /tmp/thumbsup.gif
+curl -sL "https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif" -o /tmp/facepalm.gif
+curl -sL "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" -o /tmp/shrug.gif
+
+# Then upload via discord_upload.py as above
+```
+
+**Always verify with `file`** — some GIPHY URLs return empty files or HTML error pages.
+
+## Pitfalls
+
+- **Empty downloads**: GIPHY/Tenor URLs can return 0-byte files. Check `ls -la` and `file` before uploading.
+- **URL vs attachment**: Sending a GIF URL as message `content` produces a link. Upload via `discord_upload.py` for inline display.
+- **Attachment limit**: Discord allows max 10 attachments per message. Batch large sets.
+- **Tenor API key**: Without `TENOR_API_KEY` in `~/.hermes/.env`, Tenor search returns 400. Use GIPHY fallback or set the key.
+- **Gateway venv path**: The discord_upload.py script requires the Hermes gateway venv with discord.py. Path may change on restart — verify or discover dynamically.

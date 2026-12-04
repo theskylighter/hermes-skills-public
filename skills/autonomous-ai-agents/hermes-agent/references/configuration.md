@@ -103,14 +103,43 @@ Auto-detect priority: local faster-whisper (`pip install faster-whisper`) → Gr
 
 ### TTS (Text → Voice)
 
-| Provider | Env var | Free? |
-|----------|---------|-------|
-| Edge TTS (default) | None | Yes |
-| ElevenLabs | `ELEVENLABS_API_KEY` | Free tier |
-| OpenAI | `VOICE_TOOLS_OPENAI_KEY` | Paid |
-| MiniMax | `MINIMAX_API_KEY` | Paid |
-| Mistral | `MISTRAL_API_KEY` | Paid |
-| Gemini | `GOOGLE_API_KEY` | Free tier |
-| NeuTTS / Piper / KittenTTS (local) | None | Free |
+| Provider | Env var | Free? | Notes |
+|----------|---------|-------|-------|
+| Edge TTS (default) | None | Yes | Cloud, 322 voices, 74 langs |
+| ElevenLabs | `ELEVENLABS_API_KEY` | Free tier | Best quality, voice cloning |
+| OpenAI | `VOICE_TOOLS_OPENAI_KEY` | Paid | Fast, 6 voices |
+| MiniMax | `MINIMAX_API_KEY` | Paid | |
+| Mistral | `MISTRAL_API_KEY` | Paid | Voxtral TTS |
+| Gemini | `GOOGLE_API_KEY` | Free tier | |
+| NeuTTS (local) | None | Free | Voice cloning, needs espeak-ng |
+| Piper (local) | None | Free | 44 languages, CPU-first, GPL-3.0 |
+| KittenTTS (local) | None | Free | Tiny (25 MB), 8 voices, Apache 2.0 |
 
 Voice commands: `/voice on` (voice-to-voice), `/voice tts` (always voice), `/voice off`.
+
+#### Local TTS: Kokoro-82M (community favorite)
+
+Not built into Hermes yet; install manually for best CPU/GPU quality:
+
+```bash
+# Install
+pip install kokoro-onnx onnxruntime --index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+# Download model (86 MB q8f16) + voices (27 MB .npz)
+wget https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_q8f16.onnx -O kokoro.onnx
+wget https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin -O voices-v1.0.bin
+
+# Test
+python3 -c "
+import kokoro_onnx, soundfile as sf
+model = kokoro_onnx.Kokoro('kokoro.onnx', 'voices-v1.0.bin')
+audio, sr = model.create('Hello Kokoro!', voice='af_heart')
+sf.write('test.wav', audio[0], sr, subtype='PCM_16')
+"
+```
+
+**Known kokoro-onnx bugs (patch locally):**
+1. `np.load(voices_path)` → `np.load(voices_path, allow_pickle=True)` (voices are `.npz`)
+2. `speed` dtype `int32` → `float32` in `_create_audio` inputs dict
+
+**Advantages:** Apache 2.0, 82M params, runs on CPU/GPU, 54 voices (English strongest), RTF ~0.03 on GPU, real-time on CPU. **No voice cloning** (54 built-in only).

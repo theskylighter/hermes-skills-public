@@ -25,7 +25,10 @@ For a full API reference including embeds, components, and error codes, see [ref
 **Prefer the uploader script over hand-rolled curl** — it handles the multipart payload, the `discord.py` call-shape traps, and the attachment-count check:
 
 ```bash
-GATEWAY_VENV="~/.hermes/installs/67ba33e99c4533f3/environments/2b46ed25ece24eb5afcd7e6e818ee1c9/venv/bin/python"
+# Discover the working gateway venv (discord.py installed):
+GATEWAY_VENV=$(find ~/.hermes/installs -name "venv" -path "*/bin/python" -exec {} -c "import discord; print(discord.__version__)" \; 2>/dev/null | head -1)
+# Or use the known-working path:
+GATEWAY_VENV="~/.hermes/installs/67ba33e99c4533f3/environments/0b64281931784c4c8c667812bfc5db02/venv/bin/python"
 DISCORD_UPLOAD_CONTENT="**Report ready**" \
   "$GATEWAY_VENV" "$(dirname "$0")/scripts/discord_upload.py" CHANNEL_ID /path/a.pdf /path/b.zip
 ```
@@ -147,3 +150,144 @@ Read the result before attributing a failure: `404 Unknown Channel` is an id pro
 ## References
 
 - [Discord Developer Docs: Create Message](https://discord.com/developers/docs/resources/channel#create-message) — full API schema including embeds, components, and filing parameters.
+
+---
+
+## Voice Responses (Kokoro TTS)
+
+**When the user wants voice replies**, generate audio with Kokoro TTS and upload via `discord_upload.py`.
+
+### Setup (once)
+```bash
+# Install kokoro-onnx
+pip install kokoro-onnx --break-system-packages
+# Download models
+cd /tmp && wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+wget -q https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+### Generate & Upload
+```bash
+PYTHONPATH=~/.local/lib/python3.14/site-packages /usr/bin/python3 -c "
+from kokoro_onnx import Kokoro
+import soundfile as sf
+kokoro = Kokoro('/tmp/kokoro-v1.0.onnx', '/tmp/voices-v1.0.bin')
+audio, sr = kokoro.create('Your text here', voice='af_heart')
+sf.write('/tmp/voice_reply.wav', audio, sr)
+"
+GATEWAY_VENV="~/.hermes/installs/67ba33e99c4533f3/environments/0b64281931784c4c8c667812bfc5db02/venv/bin/python"
+DISCORD_UPLOAD_CONTENT="Voice reply 🎙️" \
+  "$GATEWAY_VENV" ~/.hermes/skills/discord-api-posting/scripts/discord_upload.py CHANNEL_ID /tmp/voice_reply.wav
+```
+
+**Voice selection**: 54 voices available (`af_heart`, `af_bella`, `af_sky`, `af_nova`, `am_adam`, etc.). List with:
+```bash
+PYTHONPATH=~/.local/lib/python3.14/site-packages /usr/bin/python3 -c "
+from kokoro_onnx import Kokoro
+kokoro = Kokoro('/tmp/kokoro-v1.0.onnx', '/tmp/voices-v1.0.bin')
+print(kokoro.voices)
+"
+```
+
+### Tonality Control (Kokoro Limitations)
+
+Kokoro **does not support** SSML, emotion tags (`[happy]`), or ALL CAPS — it reads them literally.
+
+**Working levers**:
+- **Punctuation**: `...` (hesitation/passive-aggressive), `!?` (incredulous), trailing `...` (reluctant), short/clipped sentences (dismissive)
+- **Voice swap**: Different voices carry different affect (af_sky=breathy, af_bella=softer, af_nova=bright, am_adam=male/flatter)
+- **Voice blending**: NOT supported in kokoro-onnx (syntax like `af_heart,af_bella` fails)
+- **Style vector blending (advanced)**: Direct manipulation of the 256-dim style vector (first 128=timbre, last 128=prosody). See `references/kokoro-style-blending.md` for recipes.
+- **kokoro_hack (PSO)**: Emotion steering via style-vector optimization — needs `torch` + CUDA; network installs often time out
+
+### Advanced Style Vector Blending (Prosody Manipulation)
+
+Kokoro's style vector is 256-dim: `[:128]` = timbre, `[128:]` = prosody (pitch, duration, energy). Blending works by pushing the prosody half toward/away from donor voices.
+
+**Quick test**:
+```bash
+PYTHONPATH=~/.local/lib/python3.14/site-packages /usr/bin/python3 -c "
+from kokoro_onnx import Kokoro
+import soundfile as sf
+kokoro = Kokoro('/tmp/kokoro-v1.0.onnx', '/tmp/voices-v1.0.bin')
+BASE = 'af_heart'
+s = kokoro.get_voice_style(BASE).copy()
+d = kokoro.get_voice_style('af_bella')
+s[..., 128:] += 1.5 * (d[..., 128:] - s[..., 128:])  # push prosody toward bella
+audio, sr = kokoro.create('Fine. I will sprinkle in some attitude. Happy now?', voice=s, speed=0.85)
+sf.write('/tmp/test_blend.wav', audio, sr)
+"
+```
+
+**Per-sentence tuning** (speed, gain, pause) often matters more than voice choice:
+```python
+lines = [
+    ("Fine.", 0.75, 0.75, 0.70),
+    ("I will sprinkle in some attitude.", 0.85, 0.90, 0.40),
+    ("Happy now?", 1.15, 1.15, 0.00),
+]
+for text, speed, gain, pause in lines:
+    audio, sr = kokoro.create(text, voice=style_vec, speed=speed, lang="en-us")
+    # concatenate with pauses
+```
+
+**Multi-donor recipes** (see `references/kokoro-style-blending.md`):
+- `sarcastic`: bella +1.5, nicole +1.2, puck -0.5
+- `dismissive`: nova -1.0, emma +0.8
+- `bitter`: kore +1.8, adam +1.0
+- `condescending`: sky +1.5, bella +1.0, michael -0.3
+- `exasperated`: nicole +2.0, river +1.0
+- `deadpan`: onyx +0.5, aoede -0.5
+
+**Alpha values**: < 1.0 = pull toward donor (softer); > 1.0 = push past donor (exaggerated). Alpha 2.0-3.0 = extreme but may distort.
+
+### kokoro_hack (PSO Emotion Steering)
+
+Repo: `/tmp/kokoro_hack` (cloned from github.com/eryawww/kokoro_hack)
+
+**Requirements**: Python 3.12 (not 3.14), PyTorch, speechbrain, auraloss, misaki
+
+**Emotions supported**: `amused`, `anger`, `disgust`, `neutral`, `sleepiness`
+
+**Usage** (once deps installed):
+```bash
+cd /tmp/kokoro_hack
+python main.py --text "Your text" --emotion disgust --iters 80
+```
+Produces baseline + steered versions. PSO searches 128-dim style space; 80 iters × 48 particles ≈ 3840 syntheses per phrase.
+
+**Blocker**: Network installs of torch/speechbrain time out. Need cached wheels or offline install.
+
+### GIFs — Send Actual Files, Not Links
+
+**Discord does not unfurl GIF URLs reliably in bot messages.** Download the GIF first, then upload as attachment:
+```bash
+# Download actual GIF file
+curl -sL "https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif" -o /tmp/reaction.gif
+# Verify it's a real GIF
+file /tmp/reaction.gif  # should show "GIF image data"
+# Upload via discord_upload.py
+GATEWAY_VENV="~/.hermes/installs/67ba33e99c4533f3/environments/0b64281931784c4c8c667812bfc5db02/venv/bin/python"
+DISCORD_UPLOAD_CONTENT="Reaction GIF" \
+  "$GATEWAY_VENV" ~/.hermes/skills/discord-api-posting/scripts/discord_upload.py CHANNEL_ID /tmp/reaction.gif
+```
+
+**Tenor API** (gif-search skill) requires `TENOR_API_KEY` in `~/.hermes/.env`. Without it, use known-working GIPHY URLs or search manually.
+
+### Pitfalls (Voice & GIF)
+- **Model path**: Kokoro models must be at `/tmp/kokoro-v1.0.onnx` and `/tmp/voices-v1.0.bin` (or update paths in script)
+- **Python path**: kokoro-onnx installed in user site-packages — use `PYTHONPATH=~/.local/lib/python3.14/site-packages /usr/bin/python3`
+- **GIF URL vs file**: Sending a GIF URL as message content produces a link, not an embedded GIF. Always download → upload.
+- **Attachment verification**: After upload, check `fetch_messages` for non-empty `attachments` array before confirming delivery.
+- **Gateway venv path changes** across Hermes restarts — discover it dynamically or verify the hardcoded path still works.
+
+### Incoming Voice Messages (Transcription)
+
+When the user sends a Discord voice message (Opus/OGG), transcribe with `voxtype`:
+```bash
+# Convert Discord OGG to WAV 16kHz mono
+ffmpeg -i input.ogg -ar 16000 -ac 1 /tmp/voice.wav
+# Transcribe (local whisper.cpp, fully offline)
+voxtype transcribe /tmp/voice.wav
+```
+`voxtype` is at `/usr/bin/voxtype`. The pipeline: Discord voice → ffmpeg → voxtype → text.

@@ -5,6 +5,12 @@
 2. Verify provider: `pip install faster-whisper` or set API key
 3. In gateway: `/restart`. In CLI: exit and relaunch.
 
+**Discord/Telegram voice message pipeline:**
+- Incoming voice → Opus/OGG → converted to WAV 16kHz mono → STT (local `voxtype`/faster-whisper or cloud) → text response → TTS → audio file → sent as attachment
+- Local STT: `voxtype` (system install at `/usr/bin/voxtype`, uses whisper.cpp) or `faster-whisper` (Python)
+- TTS output: Edge TTS (default, cloud) or local (Piper, KittenTTS, NeuTTS) → MP3/WAV → uploaded via Discord API
+- To send TTS audio to Discord: use `discord-api-posting` skill's upload script (`scripts/discord_upload.py`) with the gateway venv's Python (has `discord.py`)
+
 ### Tool not available
 1. `hermes tools` — check if toolset is enabled for your platform
 2. Some tools need env vars (check `.env`)
