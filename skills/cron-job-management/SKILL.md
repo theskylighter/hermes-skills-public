@@ -180,6 +180,30 @@ Key differences from multi-agent watchdog:
 
 See [cron-scheduler/references/agent-research-cron.md](../cron-scheduler/references/agent-research-cron.md) for full prompt template, state schema, pitfalls, and extension patterns.
 
+## Auto-Sync Skills Repo (pattern)
+
+A cron job that syncs `~/.hermes/skills/` to a public GitHub repo daily with sanitization, validation, and notifications. Combines the **skills-publishing** reference with cron scheduling.
+
+**Cron config:**
+```bash
+cronjob_manage action=create \
+  name="auto-sync-hermes-skills-repo" \
+  script="auto_sync_hermes_skills.py" \
+  schedule="0 2 * * *" \
+  timezone="Asia/Kolkata" \
+  no_agent=true \
+  deliver="origin" \
+  failure_deliver="origin"
+```
+
+**Script** (`~/.hermes/scripts/auto_sync_hermes_skills.py`):
+1. Runs `sync_publishable_from_runtime.py --apply` (sanitized copy from runtime)
+2. Runs `validate_skills.py` (must pass with 0 errors)
+3. If changes: `git add -A && git commit -m "auto-sync: YYYY-MM-DD" && git push`
+4. Sends Discord notification to origin chat with stats (skills count, categories, commit)
+
+See [hermes-agent/references/skills-publishing.md](../autonomous-ai-agents/hermes-agent/references/skills-publishing.md) for full sync script, sanitization rules, validation, CI setup, and clean repo creation.
+
 ## Weekly Content Reminder (pattern)
 
 A reusable pattern for a cron job that fetches YouTube transcripts, generates summaries, and delivers a weekly digest to Discord. Combines `youtube-content`, `discord-api-posting`, and `cron-scheduler` skills. See [references/weekly-content-reminder.md](references/weekly-content-reminder.md) for full architecture, cron config, script requirements, data format, CLI usage, testing, and pitfalls.

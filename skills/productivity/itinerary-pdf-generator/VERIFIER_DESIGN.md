@@ -118,6 +118,7 @@ The vision layer is a **Source** (see §8) with multiple backends. The verifier 
 | **Gemini (cloud)** | `gemini` | `GOOGLE_API_KEY` | Fallback when local model down/unavailable |
 | **Claude (cloud)** | `claude` | `ANTHROPIC_API_KEY` | High-accuracy option |
 | **GPT-4V (cloud)** | `gpt4v` | `OPENAI_API_KEY` | High-accuracy option |
+| **Codex CLI (local/auto)** | `codex` | Codex CLI + OpenAI auth | GPT-4o vision via Codex, no extra API key if Codex auth exists |
 | **Local text LLM (judge)** | `local_llm` | Ollama + `qwen2.5:3b-instruct` | Judges Moondream descriptions (optional) |
 | **None** | `none` | — | Skip vision layer entirely |
 

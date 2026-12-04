@@ -249,7 +249,7 @@ All PDFs use exact design tokens: 2400×3000px, Poppins/Barlow Condensed, #F76A1
    - Auto-assigned images from Google Places research were mismatched (query ≠ actual photo content)
    - **Always verify**: cross-reference `credits.json` query with place name before final render
    - Manual mapping: `trip_final_v3.json` corrected all 13 images to match actual locations
-   - **Verifier design**: See `references/verifier_design.md` — pluggable vision backends (Moondream, Gemini, Claude, GPT-4V, none) with graceful degradation; no hard dependency on Moondream
+   - **Verifier design**: See `references/verifier_design.md` — pluggable vision backends (Moondream, Gemini, Claude, GPT-4V, Codex CLI, local LLM, none) with graceful degradation; no hard dependency on Moondream
 
 4. **Instagram integration**:
    - User's logged-in browser session works: `new_tab("https://www.instagram.com/explore/tags/TAG/")`
@@ -270,13 +270,31 @@ All PDFs use exact design tokens: 2400×3000px, Poppins/Barlow Condensed, #F76A1
 
 ## Pitfalls
 
-- **Auto image assignment ≠ correct mapping**: Google Places `image_query` field may return photos for nearby/related places, not the exact POI. Always verify `credits.json` query against place name.
+- **Auto image assignment ≠ correct mapping**: Google Places `image_query` field may return photos for nearby/related places, not the exact POI. Always verify `credits.json` query against place name before final render.
+
+- **Critical mismatches caught by verifier (Dharamshala rebuild)**:
+  - Panchpula Waterfall (Dalhousie) → Google Places returned Aghanjar Mahadev Temple (Dharamshala)
+  - Dainkund Peak (Dalhousie) → Google Places returned State War Memorial Gardens (Dharamshala)
+  - Kangra Fort (Dharamshala) → Google Places returned State War Memorial (Dharamshala)
+  - Khajjiar (Dalhousie) → Google Places returned Sunset View Point (Dharamshala)
+  - Kalatop (Dalhousie) → Google Places returned Kalachakra Temple (Dharamshala)
+  - St. John's Church (McLeodganj) → Google Places returned Dalai Lama Temple (McLeodganj)
+  - **Always verify**: cross-reference `credits.json` query with place name before final render. Manual mapping in `trip_final_v3.json` corrected all 13 images to match actual locations.
+
 - **Wikimedia 429 on direct requests**: Use browser-based download or add substantial delays (5-10s).
+
 - **Instagram needs logged-in session**: Public hashtag pages return limited data; logged-in browser yields full-resolution `scontent` URLs.
+
 - **CAPTCHA on Google Images/DuckDuckGo**: Use visible browser (`browser_exec`) — user can solve if needed.
+
 - **Missing images = placeholders**: `image_fetcher.py` writes "PHOTO REQUIRED" placeholder. Always run `images` subcommand and verify no warnings before final `render`.
+
 - **Draft vs production**: `--draft` allows TODO placeholders. Remove flag for customer-ready PDFs; validation will fail on any TODO.
+
 - **Hermes venv required**: System python lacks reportlab/pymupdf. Always use the Hermes venv python path.
+
 - **Google Places API image mismatch**: The `image_query` field in research results may fetch photos for a different but nearby place (e.g., Panchpula query returned Aghanjar Mahadev Temple). Never trust auto-assignment without verification.
-- **Vision backend portability**: Do NOT hard-bind Moondream. The verifier uses pluggable backends (Moondream, Gemini, Claude, GPT-4V, local LLM, none) with first-available fallback. If all unavailable, L2 = `unknown` (not a failure). Configure order in `verifier.json`.
+
+- **Vision backend portability**: Do NOT hard-bind Moondream. The verifier uses pluggable backends (Moondream, Gemini, Claude, GPT-4V, Codex CLI, local LLM, none) with first-available fallback. If all unavailable, L2 = `unknown` (not a failure). Configure order in `verifier.json`.
+
 - **Image verification layers**: L0 (integrity), L1 (provenance/credit match), L2 (scene type via vision), L3 (browser/human). L0 failures always block; L1 conflicts always fail; vision mismatch + provenance match = UNSURE; both match = PASS.

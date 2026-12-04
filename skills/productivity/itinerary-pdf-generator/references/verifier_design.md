@@ -1,6 +1,8 @@
 # Image-Place Verifier Design
 
-**Status**: Proposed design (not yet implemented). Created 2026-12-03.
+## Status
+
+**Phase 1 implemented** (2026-12-03). L0 (integrity), L1 (provenance), report generation, contact sheet, and render gate are working. Phase 2 (Moondream L2 + cache + lexicon) pending. Phase 3 (fetcher records + auto-correct) pending. Phase 4 (browser handshake + optional sources) pending.
 
 ## Problem
 Auto-assigned images from Google Places API research were mismatched:
@@ -44,7 +46,7 @@ trip.json + credits.json
 
 Reusing one image between a place and its own day page is allowed.
 
-## Vision Backends (Pluggable, No Hard Dependency)
+### Vision Backends (Pluggable, No Hard Dependency)
 
 The vision layer is a **Source** with multiple backends. The verifier tries them in order; the first `available()` runs. If none available, L2 = `unknown` (not a failure).
 
@@ -54,6 +56,7 @@ The vision layer is a **Source** with multiple backends. The verifier tries them
 | **Gemini (cloud)** | `gemini` | `GOOGLE_API_KEY` | Fallback when local down |
 | **Claude (cloud)** | `claude` | `ANTHROPIC_API_KEY` | High-accuracy |
 | **GPT-4V (cloud)** | `gpt4v` | `OPENAI_API_KEY` | High-accuracy |
+| **Codex CLI (local/auto)** | `codex` | Codex CLI + OpenAI auth | GPT-4o vision via Codex, no extra API key if Codex auth exists |
 | **Local text LLM (judge)** | `local_llm` | Ollama + `qwen2.5:3b-instruct` | Judges descriptions (optional) |
 | **None** | `none` | — | Skip vision layer |
 
