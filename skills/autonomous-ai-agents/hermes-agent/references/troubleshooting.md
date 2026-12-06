@@ -170,3 +170,31 @@ curl -s https://portal.nousresearch.com/api/nous/recommended-models | python3 -c
 ### "Reset permissions" / auto-approving everything
 See `references/security-privacy.md` — wipe the "Always allow" stores, don't touch yolo mode.
 
+### NTFS mount handling across OSes
+On Linux, NTFS partitions mount at `/mnt/<label>` via fstab. Use `pkexec` for mount/fstab edits when password required. Verify mount with `ls -la /mnt/<label>/path` before assuming access. Papers/downloads on Windows partition accessible at `/mnt/OS/Users/...` when labeled "OS".
+- Mount command: `pkexec mount /mnt/OS`
+- Fstab edit: `pkexec sed -i 's|/mnt/windows|/mnt/OS|' /etc/fstab`
+- Check: `mount | grep ntfs && lsblk -f | grep ntfs`
+
+### Research paper downloads
+Use `curl -L -o <name>.pdf https://arxiv.org/pdf/<id>.pdf` for arXiv papers (wget may not be installed). Store in project-local `papers/` directory for offline access. Batch downloads with error checking.
+
+### Academic report generation with LaTeX templates
+When building reports from templates (e.g., MNIT B.Tech Minor), read the template fully first, then write complete content in one pass. Use Tectonic (`tectonic file.tex`) for compilation on Linux — it handles font downloads automatically. Escape special chars in verbatim text (`^` → `\textasciicircum`, `_` → `\_`, `%` → `\%`). Run Tectonic twice for TOC/references. Fix overfull hboxes by reducing verbatim font or breaking long lines.
+
+### Plagiarism checking approach
+- Local: TF-IDF cosine similarity + n-gram overlap vs source docs
+- Web: Search 10 distinctive sentences for verbatim matches
+- Official: Request Turnitin/iThenticate access from department
+- Placeholder results in report must be replaced with real data before submission
+
+### Live demo preparation for coding agents
+- Restore intentional bugs before demo (agent may have already fixed them)
+- Add rate limiting for free-tier APIs: `time.sleep(12)` between calls (5 req/min)
+- Prefer local model adapter (Ollama + Qwen2.5-Coder-7B) to avoid quotas
+- Record backup video with asciinema if live demo risky
+- 30-second pitch: explore → read → write → test → pass
+
+### Consolidating scattered context
+Before professor meetings: gather chat discussions, PPT/HTML decks, repo code, paper notes → single consolidated document with Table of Contents. Sections: Assumptions, Ablation Matrix, Research Evidence, Implementation Status, Presentation Content, Professor Options, Next Steps, Feasibility Analysis.
+

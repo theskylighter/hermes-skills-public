@@ -216,6 +216,10 @@ terminal(command="tmux new-session -d -s resumed 'hermes --resume 20260225_14305
 - **"delegate_task is capped at N" reports** — see `references/delegate-task-concurrency-diagnosis.md`. Three real cap paths in Hermes; if none fired, the model is self-limiting and rationalising it as "the runtime caps."
 - **"Can app X use my Nous Portal subscription/OAuth?"** — see `references/portal-auth-for-third-party-apps.md`. Walk the user through three layers (plugin-vs-app, what Portal actually exposes, local-broker-proxy option).
 - **Slow polling for rate-limited tasks:** When a provider rate-limits (429) or credits are exhausted (402), do not poll every minute. Set a conservative interval (≥10 min) and let the user know the schedule. Use background processes with `notify_on_complete` for batch work — results land when done, no in-chat noise.
+- **Academic report generation with LaTeX templates:** When building reports from templates (e.g., MNIT B.Tech Minor), read the template fully first, then write complete content in one pass. Use Tectonic (`tectonic file.tex`) for compilation on Linux — it handles font downloads automatically. Escape special chars in verbatim text (`^` → `\textasciicircum`, `_` → `\_`).
+- **NTFS mount handling across OSes:** On Linux, NTFS partitions mount at `/mnt/<label>` via fstab. Use `pkexec` for mount/fstab edits when password required. Verify mount with `ls -la /mnt/<label>/path` before assuming access. Papers/downloads on Windows partition accessible at `/mnt/OS/Users/...` when labeled "OS".
+- **Research paper downloads:** Use `wget https://arxiv.org/pdf/<id>.pdf -O <name>.pdf` for arXiv papers. Store in project-local `papers/` directory for offline access. Batch downloads with error checking.
+- **User preferences (direct responses):** Match reply length to ask weight. No filler ("Great question," "I'd be happy to"). No restating the request. Plain claims over adjectives. Depth earned — give detail when asked or stakes demand, not by default. Evidence-based outputs, not just guidance.
 
 ## Surfaces (quick orientation)
 

@@ -1,5 +1,6 @@
 ---
 name: vox-reel-maker
+version: 1.1
 description: "Create Vox-style animated reels with Claude using the @naometzger workflow: reference study → layered scenes → green-screen cutouts → nano banana images → audio-first editing → project manager pattern"
 author: Hermes Agent (based on @naometzger X.com article)
 license: MIT
@@ -9,6 +10,23 @@ metadata:
     tags: [motion-graphics, vox-style, reels, explainer-video, claude-code, fable, opus]
     category: creative
     related_skills: [claude-remotion-skill, anything2explainer, video-talkcraft]
+---
+
+## When to Use
+
+- Creating **Vox-style short-form reels** (Instagram Reels, TikTok, YouTube Shorts) with layered collage aesthetic
+- Building **explainer videos** with audio-first editing and layered parallax scenes
+- Producing **hand-inked history shorts** (Opus 5.5, zero AI image gen, pure code pipeline)
+- Making **UGC-style talking-head videos** with consistent AI creator face (free tools only)
+- Building **faceless channel automation** with Remotion/GSAP/Three.js + ComfyUI assets
+- Need **audio-first workflow** where cuts land perfectly on words/beats
+- Want **deterministic, editable motion graphics** — pure code, no generative video models
+
+**Do NOT use for:**
+- Long-form documentaries (>5 min) — use anything2explainer
+- Real-time interactive animations — use GSAP/Three.js directly
+- 3D character animation — use Blender MCP + Three.js
+
 ---
 
 # Vox Reel Maker — @naometzger Workflow Skill
@@ -230,7 +248,14 @@ You do NOT decide creative direction — only execute PM's tasks.
 **Model settings:** Opus with High effort (Medium works but less polish). Fable for research only.
 
 ### Opus 5.5 Hand-Inked History Shorts (@fuckscales — 8M views / 12 shorts)
-**Core philosophy:** Zero AI image/video generators. Every character, prop, set drawn in code (SVG → rasterize → FFmpeg). Original cast per story.
+**Core philosophy:** Zero AI image/video generators. Every character, prop, set drawn in code (SVG → rasterize → FFmpeg). Original cast per story. Historical caricatures OK; no living persons or copied characters.
+
+**5 Intake Questions (asked together upfront):**
+1. Story? (true event / legend / "what if" / topic → pitch 5 ideas)
+2. Length? (default 60–90s, or 10s test scene)
+3. Voice? (upload VO / record script / captions only)
+4. SFX pack uploaded?
+5. Reference frames uploaded?
 
 **3 Approval Gates (explicit yes each):**
 1. **Script + 3 titles** — present-tense hook → who/what/change/twist → landing line. 3.5 words/sec (210 words/60s). Titles: "He [did X] for [Y]" or "How [someone] [outcome]."
@@ -253,18 +278,110 @@ You do NOT decide creative direction — only execute PM's tasks.
 
 **Final Check:** Watch encoded video. Check: shimmering ink, repeated silhouettes, cropped gestures, exposed edges, obscured grins, drifting captions, mistimed sound. Side-by-side pixel comparison + honest match % + visible differences.
 
-### @RealMarvelX 13-Repo AI Video Studio Stack
-**End-to-end pipeline from inspiration to production:**
+### @RealMarvelX 18-Repo AI Animation Studio Stack
+**Expanded end-to-end pipeline from inspiration to production — 18 repos:**
 
-1. **Analysis:** `Rea-Video` — shot-by-shot breakdown → production plans & prompts
-2. **Inspiration:** `Awesome Opus 5.5 Videos` / `Lemo-Opuscar` — browse examples, explore cinematic styles
-3. **Assets:** `ComfyUI` — AI image-gen workflows for characters, backgrounds
-4. **Animation:** `Remotion` + `GSAP` + `Three.js` — create animations
-5. **3D:** `Blender MCP` — connect AI agent to Blender for 3D scene work
-6. **Effects:** `EffectCraft` / `PixelFX` — motion graphics, retro pixel effects, glitches
-7. **Export:** `FFmpeg` — compositing, compression, final exports
+| # | Stage | Repo | Purpose |
+|---|-------|------|---------|
+| **1** | Launch Films | `Huashu Motion` | AI-generated visuals + music for launch films |
+| **2** | Explainers | `Anything2Explainer` | Topic → narrated explainer video |
+| **3** | Product Demos | `OpenScreen` | Polished product demos & screen recordings |
+| **4** | Cinematic | `OneTake` | **One continuous camera movement** videos |
+| **5** | Style | `Lemo-Opuscar` | 99 cinematic film looks for your agent |
+| **6** | VFX | `EffectCraft` | Open-source VFX toolkit |
+| **7** | Motion | `GSAP` | Smooth animations, timelines |
+| **8** | 3D | `Three.js` | Browser-based 3D scenes |
+| **9** | 3D + Agent | `Blender MCP` | Connect AI agent → Blender |
+| **10** | Assets | `ComfyUI` | AI image/video workflows |
+| **11** | Video Engine | `HyperFrames` | HTML → rendered video |
+| **12** | Code Video | `Remotion` + `Remotion Skills` | Programmatic React video |
+| **13** | Export | `FFmpeg` | Final encoding |
+| **14** | Design | `Impeccable` | Frontend design skills for visual polish |
+| **15** | Design | `Taste Skill` | Intentional visual design decisions |
+| **16** | Design | `Hallmark` | Distinctive, polished interfaces |
+| **17** | Design | `Open Design` | Open-source AI design studio |
 
-**Assets included:** 99 cinematic looks, 244 effects, 703 prompts.
+**Workflow:** `topic → script → visuals → motion → sound → final export`
+
+**Key Insight:** Instead of asking AI to "generate random animations," give it **the tools to handle the entire production pipeline**.
+
+**Assets Included:** 99 cinematic looks, 244 effects, 703 prompts.
+
+### @RealMarvelX 18-Repo AI Animation Studio Stack (MAIL — Dec 2026)
+**Expanded end-to-end pipeline from inspiration to production — 18 repos:**
+
+| # | Stage | Repo | Purpose |
+|---|-------|------|---------|
+| **1** | Launch Films | `Huashu Motion` | AI-generated visuals + music for launch films |
+| **2** | Explainers | `Anything2Explainer` | Topic → narrated explainer video |
+| **3** | Product Demos | `OpenScreen` | Polished product demos & screen recordings |
+| **4** | Cinematic | `OneTake` | **One continuous camera movement** videos |
+| **5** | Style | `Lemo-Opuscar` | 99 cinematic film looks for your agent |
+| **6** | VFX | `EffectCraft` | Open-source VFX toolkit |
+| **7** | Motion | `GSAP` | Smooth animations, timelines |
+| **8** | 3D | `Three.js` | Browser-based 3D scenes |
+| **9** | 3D + Agent | `Blender MCP` | Connect AI agent → Blender |
+| **10** | Assets | `ComfyUI` | AI image/video workflows |
+| **11** | Video Engine | `HyperFrames` | HTML → rendered video |
+| **12** | Code Video | `Remotion` + `Remotion Skills` | Programmatic React video |
+| **13** | Export | `FFmpeg` | Final encoding |
+| **14** | Design | `Impeccable` | Frontend design skills for visual polish |
+| **15** | Design | `Taste Skill` | Intentional visual design decisions |
+| **16** | Design | `Hallmark` | Distinctive, polished interfaces |
+| **17** | Design | `Open Design` | Open-source AI design studio |
+
+**Workflow:** `topic → script → visuals → motion → sound → final export`
+
+**Key Insight:** Instead of asking AI to "generate random animations," give it **the tools to handle the entire production pipeline**.
+
+**Assets Included:** 99 cinematic looks, 244 effects, 703 prompts.
+
+### @Heatscales Free AI UGC Kit — 5-Step Free Pipeline
+**Source:** @Heatscales X post / PDF Guide (Dec 2026) | **Tools:** 100% free (phone or PC) | **Style:** UGC talking-head with AI creator
+
+**Core Philosophy:** AI "creator" talks to camera, shows product, feels like real person posting. Zero paid tools. Works on phone or PC.
+
+**5-Step Pipeline:**
+
+| Step | Tool/Action | Key Details |
+|------|-------------|-------------|
+| **1. Consistent AI Creator Face** | Gemini / Leonardo AI / Dreamina (free tiers) | Generate 4 images → pick **one** → reuse as reference for **every** video so face never changes |
+| **2. UGC Script Formula** | Claude | Hook (2s) → Problem → What I tried → Result → Soft CTA. Casual, contractions, ≤55 words, 3 hook options |
+| **3. Voice** | ElevenLabs (10k free/mo, non-commercial) / TTSMaker (commercial OK) | Voice direction: "telling a friend, relaxed, excited, short pauses, no announcer voice" |
+| **4. Animate + Lip-sync** | **Free route:** There's An AI For That (theresanaiforthat.com) → Video Generator (Free mode) → 100 vids/day, commercial use tag. **Backups:** Google Flow, Kling, PixVerse. **Lip-sync from MP3:** Dreamina, Hedra, Magic Hour | Stacked fallback strategy — never blocked by one tool's queue/limits |
+| **5. Edit in CapCut** | Free | Cut pauses >0.5s → word-highlighted captions (current word bright) → 2-3 product close-ups → 10% bg music → 1080×1920 |
+
+**Copy-Paste Prompt Templates:**
+
+**Image:** `Candid selfie photo of [age]-year-old [woman/man], [hair], casual [hoodie/tee], sitting in [bedroom/kitchen/car]. Soft window light, phone at arm's length, imperfect framing, real skin texture, looking into camera. Vertical 9:16. Not studio, not glossy.`
+
+**Motion:** `The person talks to camera, small natural head movements, blinks, lifts product toward lens at end. Slight handheld shake. No camera cuts. Keep face identical to reference.`
+
+**Script-style:** `SCENE: [place, lighting, mood]. A [age] [person] looks into phone camera. PERSON: "[one line]" [camera: slow push in]. They lift [product] and smile. CUT TO BLACK.`
+
+**UGC Script Formula (to Claude):** `Write a 20 second UGC script for [product] aimed at [audience]. Structure: hook in first 2 seconds, the problem, what I tried, the result, a soft call to action. Use casual spoken language with contractions, no ad-speak, max 55 words. Give me 3 different hooks to choose from.`
+
+**Voice Direction:** `Talk like you're telling a friend about something you just found. Relaxed, a little excited, short pauses, no announcer voice.`
+
+**Motion Prompt (free route):** `The person in the image talks to the camera, small natural head movements, blinks, lifts product toward the lens at the end. Slight handheld phone shake. No camera cuts. Keep face identical to reference.`
+
+**Script-Style Prompt:** `SCENE: [place, lighting, mood]. A [age] [person] looks into phone camera. PERSON: "[one line]" [camera: slow push in]. They lift [product] and smile. CUT TO BLACK.`
+
+**Budget Strategy:**
+- **$0:** Rotate free tools daily, batch on reset days
+- **$10:** Upgrade **one** bottleneck (video credits OR voice)
+- **$20:** Fix two weak spots OR watermark removal (makes UGC "look real")
+
+**Compliance:** Enable AI-content label on TikTok/IG/YT/X. Never make unverified claims. Check tool terms (ElevenLabs free = non-commercial only).
+
+**Hook Library (copy-paste):**
+- Skincare: "I was skeptical about [product] until day 5." / "Nobody warns you about this when your skin gets [problem]."
+- Fashion: "This [item] is under [price] and everyone asks where it's from." / "I wore the same [item] 5 ways, tell me which one wins."
+- Food: "I found the easiest [dish] and it takes 10 minutes." / "This is the only [snack] I keep buying."
+- Gadgets: "I bought this on a whim and now I use it every day." / "This [gadget] replaced three things on my desk."
+- Fitness: "I did this for 14 days, here's what I noticed." / "The beginner mistake that stalls most people."
+
+**Budget Advice (to Claude):** `I have about $10/$20 to spend this month. The free tools I use are [list]. Tell me which single upgrade would improve my AI UGC videos the most, and plan the videos I should batch while it's active.`
 
 ### stickman-video-director Dual Engine
 **Two engines, one skill — choose per project:**
@@ -288,6 +405,9 @@ You do NOT decide creative direction — only execute PM's tasks.
 - `storyboard-template.md` — scene planning format
 - `green-screen-guide.md` — nano banana prompting for clean cutouts
 - `instagram-safe-zones.md` — dimensions and positioning
+- `ugc-hook-library.md` — @Heatscales hook library, UGC prompt templates, budget advice
+- `fuckscales-spec.md` — @fuckscales detailed art direction spec & Python build pipeline
+- `realmarvelx-18-repo-stack.md` — @RealMarvelX 18-repo pipeline with quick-start by use case
 
 ---
 

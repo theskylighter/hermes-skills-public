@@ -304,10 +304,56 @@ mcp_servers:
     url: "https://mcp.internal.company.com/mcp"
     headers:
       Authorization: "Bearer sk-xxxxxxxxxxxxxxxxxxxx"
+      X-Team-Id: "engineering"
     timeout: 300
 ```
 
 All tools from all servers are registered and available simultaneously. Each server's tools are prefixed with its name to avoid collisions.
+
+### Ori-Mnemos (Agent Memory with Full Lifecycle)
+
+Ori-Mnemos (`ori-memory` on npm) is a persistent memory MCP server that integrates with Hermes via a native lifecycle plugin for auto-orient at session start and auto-capture at session end.
+
+**Install & bridge:**
+```bash
+npm install -g ori-memory
+ori init ~/brain
+ori bridge hermes --vault ~/brain   # writes MCP config + installs plugin at ~/.hermes/plugins/ori/
+```
+
+**Manual config (if you prefer):**
+```yaml
+mcp_servers:
+  ori:
+    command: "ori"
+    args: ["serve", "--mcp", "--vault", "/path/to/brain"]
+    env:
+      ORI_VAULT: "/path/to/brain"
+```
+
+**What the bridge installs:**
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| MCP server | `~/.hermes/config.yaml` → `mcp_servers.ori` | 16 tools: `ori_query_ranked`, `ori_add`, `ori_explore`, `ori_orient`, `ori_update`, `ori_validate`, `ori_promote`, `ori_health`, `ori_warmth`, `ori_prune`, `ori_index_build`, `ori_sql`, `ori_query_similar`, `ori_query_important`, `ori_query_fading`, `ori_status` |
+| Lifecycle plugin | `~/.hermes/plugins/ori/plugin.yaml` | Auto-orient on `SessionStart`, auto-capture on `Stop`, note validation on `PostToolUse:Write` |
+
+**Tool naming:** All 16 tools register as `mcp_ori_*` (e.g., `mcp_ori_query_ranked`, `mcp_ori_add`).
+
+**Vault structure** (markdown + SQLite, local-first):
+```
+vault/
+├── self/           # Identity, goals, methodology (slow decay)
+├── notes/          # Knowledge graph — atomic prose-as-title notes (normal decay)
+├── inbox/          # Capture buffer — raw insights awaiting promotion
+└── ops/            # Daily state, reminders, session logs (fast decay)
+```
+
+**Session rhythm** (enforced by plugin in auto mode):
+1. **Orient** — `ori_orient` runs at `SessionStart`; injects today's completed items, active goals, reminders, vault health, index freshness
+2. **Work** — Use `ori_query_ranked` before creating; `ori_add` to capture; `ori_explore` for multi-hop
+3. **Persist** — `ori_update file=daily|goals` at `Stop`; plugin auto-writes session summary
+
+**Key differentiator:** The plugin runs in-process (TypeScript), not as shell hooks — lower latency, no spawn overhead, tools feel native.
 
 ## Sampling (Server-Initiated LLM Requests)
 

@@ -105,7 +105,7 @@ EACH RUN (pick ONE action):
 RULES:
 - Use actual transcript content (fetch if missing)
 - Context: 4th-year AI student, MNIT, placements, DSA, projects
-- Max 3 hooks/video total, 1 new per run
+- Max hooks per video: UNLIMITED (evolve until watched), 1 new per run
 - Log in engagement_log with type, item_id, hook_used, response, timestamp
 - Learn: update user_profile.interests, responsive_to, best_times, ignore_patterns
 - If all videos are temporarily on cooldown, output [SILENT] for this run only; never delete, prune, permanently suppress, or mark a user-submitted video ignored
@@ -147,20 +147,19 @@ Place at `~/.hermes/scripts/<instance>/wake_check.sh`:
 
 ```bash
 #!/bin/bash
-# Returns {"wakeAgent": true/false} based on 24h cooldown + hook limits
+# Returns {"wakeAgent": true/false} based on 24h cooldown
 
 python3 -c "
 import json, sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 with open('data.json') as f:
     data = json.load(f)
 
-now = datetime.now()
+now = datetime.now(timezone.utc)
 eligible = False
 for v in data.get('youtube_videos', []):
     if v.get('status') != 'unwatched': continue
-    if len(v.get('hooks_generated', [])) >= 3: continue
     last = v.get('last_nudged')
     if last:
         last_dt = datetime.fromisoformat(last.replace('Z', '+00:00'))
