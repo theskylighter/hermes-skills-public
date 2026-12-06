@@ -96,6 +96,90 @@ python scripts/pdf_meta.py doc.pdf --list-attachments | --extract-attachments di
 8. **Secure.** Encrypt with distinct user/owner passwords and AES-256. To remove a password you know, `--decrypt` writes an unencrypted copy.
 9. **Verify** (see below) before reporting success.
 
+## Procedure
+
+1. **Inspect first.** Run `pdf_read.py file.pdf --meta`. Check `encrypted` (if true, decrypt first with `pdf_secure.py --decrypt`) and `likely_scanned_pages`. If pages are image-only, export them with `pdf_page_image.py --pages <scanned> --dpi 300 --out-dir imgs/` and hand the PNGs to the `references/ocr-extraction.md` skill — do not report empty text as "no content".
+2. **Create.** Write a JSON spec with `write_file` (elements: `heading`, `paragraph`, `table`, `image`, `pagebreak`; optional `title`/`author` metadata; page numbers are added automatically), then run `pdf_create.py`. Verify visually with `vision_analyze` on a rendered page image if layout matters.
+3. **Extract.** `--text` gives a JSON list of per-page strings; `--tables` gives row arrays per page and can also emit CSV files. Read results with `read_file`; never eyeball a binary PDF directly.
+4. **Manipulate.** `pdf_merge.py` concatenates and can add one bookmark per source file; `pdf_split.py` handles page ranges (1-based, e.g. `1-3,5,9-`), rotation in 90° steps, and `--compress`. Watermark by preparing a single-page stamp PDF (e.g. via `pdf_create.py`) and overlaying it with `pdf_watermark.py`; for one-liner stamps ("sign here", diagonal DRAFT, corner labels) use `pdf_stamp.py` with text or an image at explicit coordinates.
+5. **Build forms.** Write one form-spec JSON (fields with `label_box`/`entry_box` in PDF points — see `references/forms.md`), lint it with `pdf_form_layout.py` and fix every reported problem, optionally review the `--render-overlay` PNG with `vision_analyze`, then build with `pdf_make_form.py` and confirm with `pdf_read.py --fields`.
+6. **Fill forms.** List fields (`--fields`) to learn exact names and types, write a UTF-8 JSON of `{"FieldName": "value"}` with `write_file` (checkboxes accept `true`/`false`; radio/choice values must match the field's export options), then `pdf_fill_form.py`. Re-read with `--fields` to confirm values landed.
+7. **Metadata & attachments.** `pdf_meta.py --set-meta` writes Title/Author/Subject/Keywords (DocInfo); `--clear-meta` drops them; `--attach`/`--list-attachments`/`--extract-attachments` round-trip embedded files.
+8. **Secure.** Encrypt with distinct user/owner passwords and AES-256. To remove a password you know, `--decrypt` writes an unencrypted copy.
+9. **Verify** (see below) before reporting success.
+
+## Markdown to PDF with Mermaid and LaTeX Math (WeasyPrint pipeline)
+
+For converting markdown with mermaid diagrams and LaTeX math ($...$, $$...$$) to PDF:
+
+**Prerequisites:**
+- Python 3.10+ with `weasyprint`, `markdown`, `beautifulsoup4`, `lxml`
+- mermaid-cli: `npm install -g @mermaid-js/mermaid-cli` (install to user prefix: `npm config set prefix ~/.npm-global && export PATH=~/.npm-global/bin:$PATH`)
+- System fonts: DejaVu Sans for body, DejaVu Sans Mono for code
+
+**Pipeline:**
+1. **Extract mermaid** — regex `r'```mermaid\n(.*?)\n```'` with `re.DOTALL`, replace with `@@MERMAID_N@@` placeholders
+2. **Convert markdown to HTML** — `markdown.Markdown` with extensions: `fenced_code`, `tables`, `toc`, `codehilite`, `attr_list`, `def_list`, `footnotes`
+3. **Render mermaid to SVG** — `mmdc -i file.mmd -o file.svg -b transparent` via subprocess
+4. **Post-process HTML** — inject rendered SVGs, add MathJax config for LaTeX math, add custom CSS for print (WeasyPrint doesn't execute JS, so MathJax is for browser viewing; LaTeX math renders as text in PDF)
+5. **WeasyPrint to PDF** — `HTML(filename=html_path).write_pdf(output.pdf, stylesheets=[CSS(string='@page { margin: 2cm 2.5cm; @bottom-center { content: counter(page); }}')])`
+
+**Key code pattern:**
+```python
+import re, subprocess, tempfile
+from pathlib import Path
+import markdown
+from bs4 import BeautifulSoup
+from weasyprint import HTML, CSS
+
+# 1. Extract mermaid
+def preprocess(md_text):
+    mermaid_diagrams = []
+    def repl(m):
+        mermaid_diagrams.append(m.group(1).strip())
+        return f'@@MERMAID_{len(mermaid_diagrams)-1}@@'
+    return re.sub(r'```mermaid\n(.*?)\n```', repl, md_text, flags=re.DOTALL), mermaid_diagrams
+
+# 2. Render mermaid
+def render_mermaid(code):
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.mmd', delete=False) as f:
+        f.write(code); mmd = f.name
+    svg = mmd.replace('.mmd', '.svg')
+    subprocess.run(['mmdc', '-i', mmd, '-o', svg, '-b', 'transparent'], timeout=60)
+    os.unlink(mmd)
+    with open(svg) as f: content = f.read()
+    os.unlink(svg)
+    return f'<div class="mermaid-diagram">{content}</div>'
+
+# 3. Inject into HTML soup
+soup = BeautifulSoup(html, 'html.parser')
+for i, code in enumerate(mermaid_diagrams):
+    for node in soup.find_all(string=True):
+        if f'@@MERMAID_{i}@@' in node:
+            node.replace_with(BeautifulSoup(node.replace(f'@@MERMAID_{i}@@', render_mermaid(code)), 'html.parser'))
+            break
+
+# 4. Add MathJax + CSS, write_pdf
+```
+
+**Math handling note:** WeasyPrint doesn't execute JavaScript, so MathJax won't render in PDF. LaTeX math ($...$, $$...$$) appears as plain text. For true math rendering in PDF, use `latex-tectonic` skill instead, or pre-render math to SVG via MathJax in a headless browser.
+
+**Mermaid tips:**
+- Use `-b transparent` for transparent background
+- Increase timeout for complex diagrams (60s)
+- Wrap SVGs in `<div class="mermaid-diagram">` with `max-width: 100%` CSS
+- If `mmdc` fails, fall back to placeholder div with error message
+
+**CSS for print:**
+```css
+@page { margin: 2cm 2.5cm; @bottom-center { content: counter(page); font-family: "DejaVu Sans"; font-size: 10pt; color: #666; } }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 11pt; line-height: 1.6; }
+h1, h2, h3 { color: #1a1a2e; page-break-after: avoid; }
+table { page-break-inside: avoid; }
+.mermaid-diagram { text-align: center; margin: 1.5em 0; page-break-inside: avoid; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+```
+
 ## Pitfalls
 
 - **Scanned PDFs**: empty `extract_text()` plus page images means there is no text layer. Route to `references/ocr-extraction.md`; do not fabricate text.

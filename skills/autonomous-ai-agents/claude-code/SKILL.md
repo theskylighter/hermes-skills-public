@@ -522,6 +522,41 @@ terminal(command="tmux new-session -d -s task3 -x 140 -y 40 && tmux send-keys -t
 terminal(command="sleep 30 && for s in task1 task2 task3; do echo '=== '$s' ==='; tmux capture-pane -t $s -p -S -5 2>/dev/null; done")
 ```
 
+## Using Claude Code for research consolidation and audit
+
+For large multi-file consolidation (Phase 1–2 findings, meta-analysis, JSON data files),
+launch an interactive Claude Code session:
+
+```bash
+tmux new-session -d -s claude-consolidate -x 160 -y 50
+tmux send-keys -t claude-consolidate 'cd /path/to/research && claude' Enter
+sleep 5 && tmux send-keys -t claude-consolidate Down && sleep 0.3 && tmux send-keys -t claude-consolidate Enter
+sleep 3 && tmux send-keys -t claude-consolidate 'Your consolidation task...' Enter
+```
+
+**Key patterns:**
+- Use `ultrathink` for deep reasoning on structure
+- Enable auto mode (shift+tab) for multi-turn work
+- Monitor with `tmux capture-pane -t claude-consolidate -p -S -N`
+- Look for `⏵⏵ auto mode on` = working; `❯` = waiting for input
+- Send mid-course corrections via `tmux send-keys 'correction' Enter`
+- Trust dialog defaults to "No, exit" — send Down then Enter to accept
+
+**Consolidation task template:**
+```
+Read all source files fully.
+Compute interview topic frequencies from raw JSON (not summaries).
+Cross-check every salary claim against cited sources via web search.
+Flag platform changes (Oracle free tier cut, CNCF project graduations).
+Write master document with evidence grades inline (A/B/C/D/X/U).
+Save to Obsidian Vault with INDEX.md navigation.
+```
+
+**Monitoring:**
+- `tmux capture-pane -t <session> -p -S -100` every 60-120s
+- Look for `●` (working) vs `❯` (waiting for input)
+- Send mid-course corrections via `tmux send-keys 'instruction' Enter`
+
 ## CLAUDE.md — Project Context File
 
 Claude Code auto-loads `CLAUDE.md` from the project root. Use it to persist project context:

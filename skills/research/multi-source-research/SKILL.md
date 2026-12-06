@@ -104,6 +104,85 @@ python ~/.hermes/skills/research/grounded-citations/scripts/sources.py \
 
 When `api.github.com` is blocked or rate-limited, raw file content is available via `raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>`. See [[github-raw-scan]] for the full procedure.
 
+## Structured parallel delegation with output_schema
+
+For multi-faceted research (e.g., company tiers + resume patterns + interview experiences),
+use a single `delegate_task` with multiple children, each with:
+- **Self-contained goal** — one research question per child
+- **Explicit `output_schema`** — forces structured JSON return, catches hallucination
+- **Shared context** — pass user profile, target role, constraints in each child's `context`
+- **File-bound output** — each child writes its JSON to a known path; parent aggregates
+
+**Child brief template:**
+```python
+{"goal": "Research X for Indian Y roles",
+ "context": "User: BTech AI & Data Eng, MNIT Jaipur, placed HCL AI Engineer. Target: SRE/AI-SRE.",
+ "output_schema": {"type": "object", "properties": {"key_findings": {"type": "array"}, "sources": {"type": "array"}}, "required": ["key_findings", "sources"]}}
+```
+
+**Validation:** If a child returns invalid JSON, re-dispatch that child with the schema error — do not manually fix. The schema is the contract.
+
+**Aggregation:** After all children complete, read each JSON file, merge into master report, write to Obsidian Vault with INDEX.md navigation.
+
+## Master document consolidation with independent audit
+
+When research spans multiple files (Phase 1–2 findings, meta-analysis, JSON data files),
+consolidate into a single master document with an independent audit section:
+
+**Structure:**
+```
+0. Decision summary — verdict, corrections, kill/pivot triggers
+1. Market reality — reconciled tiers, salaries with evidence grades
+2. Skill gap — self-assessment matrix, interview topic frequencies
+3. Roadmap — Gantt, phase gates, hour budget, what was cut
+4. Execution — daily rhythm, 26-week day-by-day, labs, portfolio
+5. Validation — weekly scorecard, pipeline checkpoints, offer formula
+6. Independent audit — contradiction register, salary cross-check, staleness log
+7. Appendix — source provenance, supersession note
+```
+
+**Evidence grading system (mandatory):**
+| Grade | Meaning |
+|-------|---------|
+| **A** | Primary page/API read in audit, supports claim |
+| **B** | Two+ independent sources agree |
+| **C** | One plausible source |
+| **D** | Anecdote, aggregator, search summary only |
+| **X** | Contradicted or shown wrong |
+| **U** | Not checked |
+
+**Contradiction register** — table with: #, Contradiction, Resolution used
+**Single vs multi-source verdict** — table with: Claim, Sources, Verdict
+**Staleness log** — table with: Item, File says, Current finding
+
+**Consolidation workflow:**
+1. Read all source files fully
+2. Compute interview topic frequencies from raw JSON (not summaries)
+3. Cross-check every salary claim against cited sources via web search
+4. Flag platform changes (Oracle free tier cut, CNCF project graduations)
+5. Write master document with evidence grades inline
+6. Save to Obsidian Vault with INDEX.md navigation
+7. Supersede earlier files (do not delete — mark superseded)
+
+## Using Claude Code for consolidation and audit
+
+For large multi-file consolidation, launch an interactive Claude Code session:
+
+```bash
+tmux new-session -d -s claude-consolidate -x 160 -y 50
+tmux send-keys -t claude-consolidate 'cd /path/to/research && claude' Enter
+sleep 5 && tmux send-keys -t claude-consolidate Down && sleep 0.3 && tmux send-keys -t claude-consolidate Enter
+sleep 3 && tmux send-keys -t claude-consolidate 'Your consolidation task...' Enter
+```
+
+**Key patterns:**
+- Use `ultrathink` for deep reasoning on structure
+- Enable auto mode (shift+tab) for multi-turn work
+- Monitor with `tmux capture-pane -t claude-consolidate -p -S -N`
+- Look for `⏵⏵ auto mode on` = working; `❯` = waiting for input
+- Send mid-course corrections via `tmux send-keys 'correction' Enter`
+- Trust dialog defaults to "No, exit" — send Down then Enter to accept
+
 ## ## Long sweeps: make the fan-out resumable
 
 When the sweep has more than ~4 workstreams or will run longer than 10 minutes,
@@ -125,6 +204,85 @@ Two rules that matter most:
   `~/.hermes/cache/delegation/live/<delegation_id>/task-N.log` — stale beyond
   ~25 minutes means re-dispatch that workstream, seeded with its partial
   findings.
+
+## Structured parallel delegation with output_schema
+
+For multi-faceted research (e.g., company tiers + resume patterns + interview experiences),
+use a single `delegate_task` with multiple children, each with:
+- **Self-contained goal** — one research question per child
+- **Explicit `output_schema`** — forces structured JSON return, catches hallucination
+- **Shared context** — pass user profile, target role, constraints in each child's `context`
+- **File-bound output** — each child writes its JSON to a known path; parent aggregates
+
+**Child brief template:**
+```python
+{"goal": "Research X for Indian Y roles",
+ "context": "User: BTech AI & Data Eng, MNIT Jaipur, placed HCL AI Engineer. Target: SRE/AI-SRE.",
+ "output_schema": {"type": "object", "properties": {"key_findings": {"type": "array"}, "sources": {"type": "array"}}, "required": ["key_findings", "sources"]}}
+```
+
+**Validation:** If a child returns invalid JSON, re-dispatch that child with the schema error — do not manually fix. The schema is the contract.
+
+**Aggregation:** After all children complete, read each JSON file, merge into master report, write to Obsidian Vault with INDEX.md navigation.
+
+## Master document consolidation with independent audit
+
+When research spans multiple files (Phase 1–2 findings, meta-analysis, JSON data files),
+consolidate into a single master document with an independent audit section:
+
+**Structure:**
+```
+0. Decision summary — verdict, corrections, kill/pivot triggers
+1. Market reality — reconciled tiers, salaries with evidence grades
+2. Skill gap — self-assessment matrix, interview topic frequencies
+3. Roadmap — Gantt, phase gates, hour budget, what was cut
+4. Execution — daily rhythm, 26-week day-by-day, labs, portfolio
+5. Validation — weekly scorecard, pipeline checkpoints, offer formula
+6. Independent audit — contradiction register, salary cross-check, staleness log
+7. Appendix — source provenance, supersession note
+```
+
+**Evidence grading system (mandatory):**
+| Grade | Meaning |
+|-------|---------|
+| **A** | Primary page/API read in audit, supports claim |
+| **B** | Two+ independent sources agree |
+| **C** | One plausible source |
+| **D** | Anecdote, aggregator, search summary only |
+| **X** | Contradicted or shown wrong |
+| **U** | Not checked |
+
+**Contradiction register** — table with: #, Contradiction, Resolution used
+**Single vs multi-source verdict** — table with: Claim, Sources, Verdict
+**Staleness log** — table with: Item, File says, Current finding
+
+**Consolidation workflow:**
+1. Read all source files fully
+2. Compute interview topic frequencies from raw JSON (not summaries)
+3. Cross-check every salary claim against cited sources via web search
+4. Flag platform changes (Oracle free tier cut, CNCF project graduations)
+5. Write master document with evidence grades inline
+6. Save to Obsidian Vault with INDEX.md navigation
+7. Supersede earlier files (do not delete — mark superseded)
+
+## Using Claude Code for consolidation and audit
+
+For large multi-file consolidation, launch an interactive Claude Code session:
+
+```bash
+tmux new-session -d -s claude-consolidate -x 160 -y 50
+tmux send-keys -t claude-consolidate 'cd /path/to/research && claude' Enter
+sleep 5 && tmux send-keys -t claude-consolidate Down && sleep 0.3 && tmux send-keys -t claude-consolidate Enter
+sleep 3 && tmux send-keys -t claude-consolidate 'Your consolidation task...' Enter
+```
+
+**Key patterns:**
+- Use `ultrathink` for deep reasoning on structure
+- Enable auto mode (shift+tab) for multi-turn work
+- Monitor with `tmux capture-pane -t claude-consolidate -p -S -N`
+- Look for `⏵⏵ auto mode on` = working; `❯` = waiting for input
+- Send mid-course corrections via `tmux send-keys 'correction' Enter`
+- Trust dialog defaults to "No, exit" — send Down then Enter to accept
 
 See Also
 
