@@ -15,11 +15,11 @@ For an exhaustive machine-readable list, use `routing/skill-index.json`; for hum
 
 | Category | Skills |
 |---|---:|
-| `productivity` | 20 |
+| `productivity` | 21 |
 | `software-development` | 17 |
 | `creative` | 13 |
+| `research` | 10 |
 | `autonomous-ai-agents` | 9 |
-| `research` | 9 |
 | `devops` | 5 |
 | `apple` | 4 |
 | `media` | 4 |

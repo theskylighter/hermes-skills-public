@@ -541,6 +541,15 @@
   },
   {
     "category": "productivity",
+    "description": "Extract design resources from social media into Obsidian.",
+    "name": "design-resource-curation",
+    "original_path_key": "productivity/design-resource-curation",
+    "path": "skills/productivity/design-resource-curation/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
+    "category": "productivity",
     "description": "Test discount codes on Shopify/WooCommerce, research codes.",
     "name": "discount-code-tester",
     "original_path_key": "productivity/discount-code-tester",
@@ -770,6 +779,15 @@
     "name": "multi-source-research",
     "original_path_key": "research/multi-source-research",
     "path": "skills/research/multi-source-research/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
+    "category": "research",
+    "description": "Extract tweets/replies from X/Twitter via anonviewer.net.",
+    "name": "twitter-x-content-extraction",
+    "original_path_key": "research/twitter-x-content-extraction",
+    "path": "skills/research/twitter-x-content-extraction/SKILL.md",
     "security_review": true,
     "triggers": []
   },

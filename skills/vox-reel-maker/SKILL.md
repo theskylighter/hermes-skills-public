@@ -278,64 +278,6 @@ You do NOT decide creative direction — only execute PM's tasks.
 
 **Final Check:** Watch encoded video. Check: shimmering ink, repeated silhouettes, cropped gestures, exposed edges, obscured grins, drifting captions, mistimed sound. Side-by-side pixel comparison + honest match % + visible differences.
 
-### @RealMarvelX 18-Repo AI Animation Studio Stack
-**Expanded end-to-end pipeline from inspiration to production — 18 repos:**
-
-| # | Stage | Repo | Purpose |
-|---|-------|------|---------|
-| **1** | Launch Films | `Huashu Motion` | AI-generated visuals + music for launch films |
-| **2** | Explainers | `Anything2Explainer` | Topic → narrated explainer video |
-| **3** | Product Demos | `OpenScreen` | Polished product demos & screen recordings |
-| **4** | Cinematic | `OneTake` | **One continuous camera movement** videos |
-| **5** | Style | `Lemo-Opuscar` | 99 cinematic film looks for your agent |
-| **6** | VFX | `EffectCraft` | Open-source VFX toolkit |
-| **7** | Motion | `GSAP` | Smooth animations, timelines |
-| **8** | 3D | `Three.js` | Browser-based 3D scenes |
-| **9** | 3D + Agent | `Blender MCP` | Connect AI agent → Blender |
-| **10** | Assets | `ComfyUI` | AI image/video workflows |
-| **11** | Video Engine | `HyperFrames` | HTML → rendered video |
-| **12** | Code Video | `Remotion` + `Remotion Skills` | Programmatic React video |
-| **13** | Export | `FFmpeg` | Final encoding |
-| **14** | Design | `Impeccable` | Frontend design skills for visual polish |
-| **15** | Design | `Taste Skill` | Intentional visual design decisions |
-| **16** | Design | `Hallmark` | Distinctive, polished interfaces |
-| **17** | Design | `Open Design` | Open-source AI design studio |
-
-**Workflow:** `topic → script → visuals → motion → sound → final export`
-
-**Key Insight:** Instead of asking AI to "generate random animations," give it **the tools to handle the entire production pipeline**.
-
-**Assets Included:** 99 cinematic looks, 244 effects, 703 prompts.
-
-### @RealMarvelX 18-Repo AI Animation Studio Stack (MAIL — Dec 2026)
-**Expanded end-to-end pipeline from inspiration to production — 18 repos:**
-
-| # | Stage | Repo | Purpose |
-|---|-------|------|---------|
-| **1** | Launch Films | `Huashu Motion` | AI-generated visuals + music for launch films |
-| **2** | Explainers | `Anything2Explainer` | Topic → narrated explainer video |
-| **3** | Product Demos | `OpenScreen` | Polished product demos & screen recordings |
-| **4** | Cinematic | `OneTake` | **One continuous camera movement** videos |
-| **5** | Style | `Lemo-Opuscar` | 99 cinematic film looks for your agent |
-| **6** | VFX | `EffectCraft` | Open-source VFX toolkit |
-| **7** | Motion | `GSAP` | Smooth animations, timelines |
-| **8** | 3D | `Three.js` | Browser-based 3D scenes |
-| **9** | 3D + Agent | `Blender MCP` | Connect AI agent → Blender |
-| **10** | Assets | `ComfyUI` | AI image/video workflows |
-| **11** | Video Engine | `HyperFrames` | HTML → rendered video |
-| **12** | Code Video | `Remotion` + `Remotion Skills` | Programmatic React video |
-| **13** | Export | `FFmpeg` | Final encoding |
-| **14** | Design | `Impeccable` | Frontend design skills for visual polish |
-| **15** | Design | `Taste Skill` | Intentional visual design decisions |
-| **16** | Design | `Hallmark` | Distinctive, polished interfaces |
-| **17** | Design | `Open Design` | Open-source AI design studio |
-
-**Workflow:** `topic → script → visuals → motion → sound → final export`
-
-**Key Insight:** Instead of asking AI to "generate random animations," give it **the tools to handle the entire production pipeline**.
-
-**Assets Included:** 99 cinematic looks, 244 effects, 703 prompts.
-
 ### @Heatscales Free AI UGC Kit — 5-Step Free Pipeline
 **Source:** @Heatscales X post / PDF Guide (Dec 2026) | **Tools:** 100% free (phone or PC) | **Style:** UGC talking-head with AI creator
 
@@ -382,6 +324,55 @@ You do NOT decide creative direction — only execute PM's tasks.
 - Fitness: "I did this for 14 days, here's what I noticed." / "The beginner mistake that stalls most people."
 
 **Budget Advice (to Claude):** `I have about $10/$20 to spend this month. The free tools I use are [list]. Tell me which single upgrade would improve my AI UGC videos the most, and plan the videos I should batch while it's active.`
+
+### @0xnicc0 18-Repo Video Editing Pipeline (Fable 5.2 / Opus 5.5)
+**Source:** @0xnicc0 X post (Dec 2026, 26.9K views) | **18 repos** | **Pipeline:** Download → Cut → Reframe → Polish → Render → Post
+
+**Core Philosophy:** "Never edit a video by hand again." Complete automated edit pipeline for Fable 5.2 and Opus 5.5 creators. Clips, captions, tracking, faces, voice, upscale — all automated.
+
+**18 Tools by Pipeline Stage:**
+
+| # | Stage | Tool | Repo | Purpose |
+|---|-------|------|------|---------|
+| **1** | **Download** | `yt-dlp` | `yt-dlp/yt-dlp` | Grab any video in full quality |
+| **2** | **Cut** | `PySceneDetect` | `Breakthrough/PySceneDetect` | Finds every cut for you |
+| **3** | **Cut** | `auto-editor` | `WyattBlue/auto-editor` | Deletes every boring second |
+| **4** | **Cut** | `AI Shorts Generator` | `Anil-matcha/AI-Youtube-Shorts-Generator` | Finds the viral moment for you |
+| **5** | **Captions** | `WhisperX` | `m-bain/whisperX` | Captions that hit every word |
+| **6** | **Captions** | `faster-whisper` | `SYSTRAN/faster-whisper` | Transcripts 4x faster |
+| **7** | **Tracking** | `MediaPipe` | `google-ai-edge/mediapipe` | Keeps the face in frame, always |
+| **8** | **Tracking** | `Ultralytics YOLO` | `ultralytics/ultralytics` | Follows every person on screen |
+| **9** | **Tracking** | `SAM 2` | `facebookresearch/sam2` | Cut out anyone in one click |
+| **10** | **Polish** | `ProPainter` | `sczhou/ProPainter` | Erase anything from the shot |
+| **11** | **Polish** | `CodeFormer` | `sczhou/CodeFormer` | Blurry faces, sharp again |
+| **12** | **Upscale** | `Real-ESRGAN` | `xinntao/Real-ESRGAN` | Any frame, upscaled to 4K |
+| **13** | **Upscale** | `RIFE` | `hzwer/ECCV2022-RIFE` | Smooth 120fps slow-mo |
+| **14** | **Voice** | `Demucs` | `facebookresearch/demucs` | Voice and music, split apart |
+| **15** | **Voice** | `DeepFilterNet` | `Rikorose/DeepFilterNet` | Studio voice from a noisy room |
+| **16** | **Voice** | `Chatterbox` | `resemble-ai/chatterbox` | A voiceover from one line of text |
+| **17** | **Render** | `OpenCut` | `OpenCut-app/OpenCut` | A free editor, no subscription |
+| **18** | **Render** | `FFmpeg` | `FFmpeg/FFmpeg` | The final MP4, ready to post |
+
+**Pipeline Flow:**
+```
+Download → Cut → Reframe → Polish → Render → Post
+  │         │        │        │       │       │
+  ▼         ▼        ▼        ▼       ▼       ▼
+yt-dlp → PySceneDetect → SAM 2 → ProPainter → OpenCut → FFmpeg
+        auto-editor    YOLO    CodeFormer   (editor)
+        AI Shorts      MediaPipe Real-ESRGAN
+        Generator      SAM 2   RIFE
+        WhisperX       PySceneDemucs
+        faster-whisper Detect DeepFilterNet
+        MediaPipe      Chatterbox
+        Ultralytics YOLO
+```
+
+**Key Insight:** "Download → cut → reframe → polish → render → post. Then check the guide below and never edit a video by hand again."
+
+**Fable 5.2 Note (from @seeconvm reply):** "Fable 5.2 can make a film from one line. It just won't be your film. One line gets you Fable's taste. A director's brief gets you yours."
+
+---
 
 ### stickman-video-director Dual Engine
 **Two engines, one skill — choose per project:**

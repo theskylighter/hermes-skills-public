@@ -3,7 +3,7 @@
 Generated from the local Hermes runtime by `scripts/sync_publishable_from_runtime.py`.
 Paths are repository-relative and safe to publish.
 
-Total active published skills: 115
+Total active published skills: 117
 
 | Route | Path | Description |
 |---|---|---|
@@ -67,6 +67,7 @@ Total active published skills: 115
 | `airtable` | `skills/productivity/airtable/SKILL.md` | Airtable REST API via curl. Records CRUD, filters, upserts. |
 | `box` | `skills/productivity/box/SKILL.md` | Box manages cloud files, sharing, search, and metadata. |
 | `career-pivot-roadmap` | `skills/productivity/career-pivot-roadmap/SKILL.md` | Build click-and-do career pivot roadmap for India. |
+| `design-resource-curation` | `skills/productivity/design-resource-curation/SKILL.md` | Extract design resources from social media into Obsidian. |
 | `discount-code-tester` | `skills/productivity/discount-code-tester/SKILL.md` | Test discount codes on Shopify/WooCommerce, research codes. |
 | `document-to-action-items` | `skills/productivity/document-to-action-items/SKILL.md` | "Extract cited obligations, deadlines, tasks from documents." |
 | `docx` | `skills/productivity/docx/SKILL.md` | Create, read, edit, template, and review Word .docx files. |
@@ -93,6 +94,7 @@ Total active published skills: 115
 | `grounded-citations` | `skills/research/grounded-citations/SKILL.md` | "Ground answers and documents in cited, verifiable sources." |
 | `llm-wiki` | `skills/research/llm-wiki/SKILL.md` | "Karpathy's LLM Wiki: build/query interlinked markdown KB." |
 | `multi-source-research` | `skills/research/multi-source-research/SKILL.md` | "Multi-source research: fan out, verify 3+, synthesize." |
+| `twitter-x-content-extraction` | `skills/research/twitter-x-content-extraction/SKILL.md` | Extract tweets/replies from X/Twitter via anonviewer.net. |
 | `resume-interview-simulation` | `skills/resume-interview-simulation/SKILL.md` | Resume roast and interview question tree for prep. |
 | `self-improving-briefing` | `skills/self-improving-briefing/SKILL.md` | "Self-improving research briefing agent that learns your signal-vs-noise preferences from labeled data and recursively improves via an optimizer agent." |
 | `xurl` | `skills/social-media/xurl/SKILL.md` | "X/Twitter via xurl CLI: raw post search, posting, DM, media." |
