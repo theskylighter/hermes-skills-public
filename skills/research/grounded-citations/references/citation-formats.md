@@ -51,6 +51,15 @@ Per-page Sources block, ids shared across pages from one ledger. Because ids
 are ledger identities, `[7]` means the same page everywhere in the wiki — that
 consistency is the reason not to reset the ledger between pages of one build.
 
+After a bulk PDF download, open each file's title page before citing it: an
+arXiv id can resolve to the wrong paper, so a matching filename is not evidence.
+Treat a short or consecutive id as unverified until the PDF confirms the title.
+A model size, author list, or benchmark percentage is citable only after it is
+read from that paper or model card. Success rates, token counts, and iteration
+counts not produced by a run in this session are projections — label them
+illustrative in the abstract, tables, and spoken track, and do not write "we
+show that" for an experiment that has not been run.
+
 ## Research papers
 
 Hand off to the `grounded-citations` skill. Export with

@@ -784,6 +784,15 @@
   },
   {
     "category": "research",
+    "description": "Extract portfolios from social posts and find GitHub source.",
+    "name": "portfolio-discovery-source-extraction",
+    "original_path_key": "research/portfolio-discovery-source-extraction",
+    "path": "skills/research/portfolio-discovery-source-extraction/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
+    "category": "research",
     "description": "Extract tweets/replies from X/Twitter via anonviewer.net.",
     "name": "twitter-x-content-extraction",
     "original_path_key": "research/twitter-x-content-extraction",

@@ -3,7 +3,7 @@
 Generated from the local Hermes runtime by `scripts/sync_publishable_from_runtime.py`.
 Paths are repository-relative and safe to publish.
 
-Total active published skills: 117
+Total active published skills: 118
 
 | Route | Path | Description |
 |---|---|---|
@@ -94,6 +94,7 @@ Total active published skills: 117
 | `grounded-citations` | `skills/research/grounded-citations/SKILL.md` | "Ground answers and documents in cited, verifiable sources." |
 | `llm-wiki` | `skills/research/llm-wiki/SKILL.md` | "Karpathy's LLM Wiki: build/query interlinked markdown KB." |
 | `multi-source-research` | `skills/research/multi-source-research/SKILL.md` | "Multi-source research: fan out, verify 3+, synthesize." |
+| `portfolio-discovery-source-extraction` | `skills/research/portfolio-discovery-source-extraction/SKILL.md` | Extract portfolios from social posts and find GitHub source. |
 | `twitter-x-content-extraction` | `skills/research/twitter-x-content-extraction/SKILL.md` | Extract tweets/replies from X/Twitter via anonviewer.net. |
 | `resume-interview-simulation` | `skills/resume-interview-simulation/SKILL.md` | Resume roast and interview question tree for prep. |
 | `self-improving-briefing` | `skills/self-improving-briefing/SKILL.md` | "Self-improving research briefing agent that learns your signal-vs-noise preferences from labeled data and recursively improves via an optimizer agent." |

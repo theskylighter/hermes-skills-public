@@ -18,7 +18,7 @@ For an exhaustive machine-readable list, use `routing/skill-index.json`; for hum
 | `productivity` | 21 |
 | `software-development` | 17 |
 | `creative` | 13 |
-| `research` | 10 |
+| `research` | 11 |
 | `autonomous-ai-agents` | 9 |
 | `devops` | 5 |
 | `apple` | 4 |
