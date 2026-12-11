@@ -3,7 +3,7 @@
 Generated from the local Hermes runtime by `scripts/sync_publishable_from_runtime.py`.
 Paths are repository-relative and safe to publish.
 
-Total active published skills: 118
+Total active published skills: 120
 
 | Route | Path | Description |
 |---|---|---|
@@ -56,6 +56,7 @@ Total active published skills: 118
 | `latex-resume-compilation` | `skills/latex-resume-compilation/SKILL.md` | Compile LaTeX resumes under tectonic/XeTeX. |
 | `latex-tectonic` | `skills/latex-tectonic/SKILL.md` | Compile LaTeX with tectonic/XeTeX. Beamer template matching. |
 | `life-coach` | `skills/life-coach/SKILL.md` | "Guide user-led coaching for personal goals and decisions." |
+| `map-explainer` | `skills/map-explainer/SKILL.md` | Make a vertical (9:16) animated map explainer for Reels, Shorts, TikTok or X, every frame drawn by code. A satellite world map fills the frame, the camera fl... |
 | `gif-search` | `skills/media/gif-search/SKILL.md` | "Search/download GIFs from Tenor via curl + jq." |
 | `image-ocr` | `skills/media/image-ocr/SKILL.md` | "OCR/vision for difficult images with fallback ladder." |
 | `songsee` | `skills/media/songsee/SKILL.md` | "Audio spectrograms/features (mel, chroma, MFCC) via CLI." |
@@ -125,3 +126,4 @@ Total active published skills: 118
 | `web-form-automation` | `skills/web-form-automation/SKILL.md` | Web form automation pitfalls and best practices. |
 | `blocked-page-recovery` | `skills/web/blocked-page-recovery/SKILL.md` | "Use when a fetch fails: 403/429, paywall, WAF, bot wall." |
 | `youtube-watchlater-reminder` | `skills/youtube-watchlater-reminder/SKILL.md` | "Weekly YouTube Watch Later playlist digest to Discord." |
+| `explainer3d-reel` | `skills/zack-style-explainer/SKILL.md` | Make the viral Zack D Films style 3D story reel ("If you dig a hole in your backyard, you can scuba dive") for about $2.60 a minute. Claude writes a "what ha... |

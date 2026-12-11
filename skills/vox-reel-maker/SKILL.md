@@ -233,6 +233,245 @@ You do NOT decide creative direction — only execute PM's tasks.
 
 ## 🔄 Alternative Workflows & Techniques
 
+### @tuanle Viral Content Strategy — 3-Layer Framework
+**Source:** @tuanle X post (Dec 2026) | **Video:** "The Art of Going Viral (Without Being Creative)" | **Core Thesis:** Most viral videos aren't original. Creativity is a trap. The algorithm pushes familiarity. You need observation, not invention.
+
+**The 3 Layers of Viral Content:**
+
+| Layer | Description | Key Rule |
+|-------|-------------|-----------|
+| **Topic** | What people already care about | Pick proven topics |
+| **Format** | Proven structure (tour, reaction, listicle, Q&A) | Copy the structure |
+| **Hook** | Audience-first opening | Address viewer's pain, not your product |
+
+**Copy-Adapt Framework:**
+1. **Find** viral formats in your niche
+2. **Drop** into your brand (keep format, change subject)
+3. **Hook** for audience ("How much do you pay for rent?" not "Our office is great")
+
+**Case Studies:**
+- **"Hey Chef" Restaurant** → copied street interview format → 200 views → millions
+- **Buldak (Spicy Noodles)** → dropped copied food challenge formats into brand
+- **Stan (Finance App)** → "How much do you pay for rent?" office tour format
+
+**Key Mindset Shift:**
+> **Social media = community building, not broadcasting**
+
+- Cleaning company → posts hacks → builds trust → gets hired
+- Dentist → explains myths → shows behind-scenes → patients book
+
+**Application to Your Pipeline:**
+| Your Work | Apply This |
+|-----------|------------|
+| Motion graphics explainers | Hook: "Why your [tool] is slow" vs "Our new feature" |
+| Faceless/stickman videos | Format: "How X works in 60s" + counter-intuitive hook |
+| UGC-style AI creator | Format: "I tried X for 7 days" + "Stop doing [mistake]" |
+
+---
+
+### DamianoNotes Viral Format — 4-Act Structure (36M+ views)
+**Source:** @DamianoNotes X post (Dec 2026) | **Video:** 36M+ views in first days | **Format:** 3D satellite/globe data visualization, cinematic thermal heat maps
+
+**4-Act Structure (77 seconds):**
+
+| Act | Time | Technique | Key Frame |
+|-----|------|-----------|-----------|
+| **1. Hook** | 0:00–0:12 | "Just imagine" + macro satellite + curiosity gap | Frame 1: Americas satellite + "Just imagine" |
+| **2. Mechanism** | 0:12–0:40 | Visual metaphors (thermometers, particle streaks) + data viz | Frame 50: Thermometers +1.0°, +0.3° |
+| **3. Consequence** | 0:40–1:05 | Hyper-specific stats + universal symbols (red X) | Frame 84: "39,106,628 people" + red crop X |
+| **4. Climax** | 1:05–1:17 | Future date + apocalyptic visual + open loop | Frame 154: "2027" + "ever recorded" |
+
+**Visual Language Rules Extracted:**
+| Rule | Implementation |
+|------|----------------|
+| **Single accent color** | Navy base + electric orange heat |
+| **Universal icons > charts** | 3D thermometer, red prohibition signs |
+| **Particle streaks for motion** | Wind/current flow visualization |
+| **Open-loop captions** | "Just imagine", "ever recorded" |
+| **Hyper-specific stats** | "39,106,628" not "39 million" |
+| **Ominous lighting** | Single dramatic top-down flare |
+
+**Caption Strategy:**
+| Position | Timing | Purpose |
+|----------|--------|---------|
+| **Lower third** | Continuous | Auto-generated subtitles matching narration |
+| **Center** | Key moments only | Shock statistics ("39,106,628") |
+| **Open loop** | End of segments | "Just imagine", "ever recorded" |
+
+**Replication Checklist:**
+- [ ] Pick a "What If" climate/geopolitical topic
+- [ ] Find hyper-specific statistic (e.g., "39,106,628 people")
+- [ ] Identify universal symbols (thermometer, red X, calendar)
+- [ ] Write 4-act script with open-loop captions
+- [ ] Base: 3D globe/satellite (Blender/Google Earth Studio/After Effects GEOlayers)
+- [ ] Accent color: Single electric hue (orange/red/purple)
+- [ ] Icons: 3D thermometer, prohibition signs, particle streaks
+- [ ] Lighting: Single dramatic top-down source
+- [ ] Text: White bold sans-serif, lower third, synced to narration
+- [ ] Auto-captions synced to narration (WhisperX → caption sync)
+- [ ] Beat-synced cuts (drop on key stat reveals)
+- [ ] Open-loop final caption ("ever recorded", "just imagine")
+- [ ] Export: 720×1280, 30fps, H.264, <60 seconds for Shorts
+
+---
+
+### @0x_rody Motion Engineering — 4-Bot Team & Render Loop
+**Source:** @0x_rody X article "Motion Engineering with Grok Bot: The Full Setup"
+
+**Core Principle:** Motion is code. Bots can't drag keyframes in After Effects, but they can write `render(t)` — a pure function that draws any frame for time `t`. Deterministic, version-controllable, diffable.
+
+**The 4-Bot Team (Files, Not Chat):**
+
+| Bot | Job | Handoff |
+|-----|-----|---------|
+| **Director** | Creative direction, shot planning | Writes `shots.md` |
+| **Animator** | Writes scene code (HTML/JS, `render(t)`) | Reads `shots.md` → writes `/scenes/*.html` |
+| **Renderer** | Headless Chrome → FFmpeg | Reads `/scenes/` → outputs MP4 |
+| **Modeler** | Blender headless for 3D | Scripts → PNG sequences → fed to Animator |
+
+**Communication:** They hand work through **files**, not chat. Director writes `shots.md`, Animator reads it, Renderer reads `/scenes`. Nobody forwards a whole chat.
+
+**The `render(t)` Contract:**
+```javascript
+// Every scene exposes ONE function — pure, deterministic
+function render(t) {
+  // Compute every value from t — NO CSS transitions
+  // No browser-clock animations; everything derived from t
+  return { /* frame data */ };
+}
+```
+
+**Why this matters:**
+- `render(7.4)` returns identical frame every time → deterministic
+- Jump to any second, check it, re-render one scene
+- Change one number → new cut
+- No CSS transitions (they run on browser clock, break on frame jumps)
+
+**Helper Function (Shared Across Scenes):**
+```javascript
+// between(t, start, end) → 0 before, 1 after, smooth ramp inside
+function between(t, start, end) {
+  if (t <= start) return 0;
+  if (t >= end) return 1;
+  return smoothstep((t - start) / (end - start));
+}
+// Most scenes = stack of between() calls
+```
+
+**Beat Detection & Music Sync:**
+1. **Renderer analyzes audio first** — finds the drop (biggest jump in loudness)
+2. **Writes drop time into `shots.md`**
+3. **Director moves main cut to that exact second**
+4. **Music gets trimmed** so drop lands exactly on cut
+> "A cut half a second off the drop looks like a mistake."
+
+**3D with Blender (Modeler Bot):**
+```python
+# Modeler runs Blender headless on cloud computer
+import bpy
+bpy.context.scene.render.filepath = "/output/frame_####.png"
+bpy.ops.render.render(animation=True)
+# PNG frames → fed back to Animator as image sequence
+# 3D and HUD live in SAME render(t)
+```
+**Critical:** Renderer waits for image to decode before screenshot, otherwise blank frames appear.
+
+**Pinning Graphics to Real Footage (OpenCV):**
+1. **Animator uses OpenCV optical flow** → tracks hands/faces in footage
+2. **Outputs `tracks.json`** with tracked points per frame
+3. **`tracks.json` goes into the page**
+4. **`render(t)` draws boxes/lines at tracked points for that frame**
+> HUD videos track real hands and faces — labels stick to footage.
+
+**Contact Sheet Review (Before Full Render):**
+**Nobody renders 450 frames to find a typo.**
+1. **Renderer grabs frames where most is happening** (key moments)
+2. **Glues them into one contact sheet image**
+3. **Human reviews ONE image** → says what's wrong
+4. **Animator fixes** → only then full render starts
+**Catches:** overlapping text, label off edge, panel that never fades in.
+
+**Revision Economics:**
+```
+render_time = fps × seconds × time_per_frame
+           = 30 × 15 × 0.15s
+           = 67.5s per full render
+Ten rounds of feedback = ~11 minutes of rendering
+Single scene change = seconds (only that scene re-renders)
+```
+
+**Common Mistakes to Avoid:**
+- CSS transitions instead of `t`-based computation
+- Not waiting for 3D image decode before screenshot
+- Hardcoding timing in chat instead of `shots.md`
+- Full render to find a typo (use contact sheet)
+- One bot doing everything (split into 4 specialists)
+
+---
+
+### @0xnicc0 18-Repo Video Editing Pipeline (Fable 5.2 / Opus 5.5)
+**Source:** @0xnicc0 X post (Dec 2026, 26.9K views) | **18 repos** | **Pipeline:** Download → Cut → Reframe → Polish → Render → Post
+
+**Core Philosophy:** "Never edit a video by hand again." Complete automated edit pipeline for Fable 5.2 and Opus 5.5 creators. Clips, captions, tracking, faces, voice, upscale — all automated.
+
+**18 Tools by Pipeline Stage:**
+
+| # | Stage | Tool | Repo | Purpose |
+|---|-------|------|------|---------|
+| **1** | **Download** | `yt-dlp` | `yt-dlp/yt-dlp` | Grab any video in full quality |
+| **2** | **Cut** | `PySceneDetect` | `Breakthrough/PySceneDetect` | Finds every cut for you |
+| **3** | **Cut** | `auto-editor` | `WyattBlue/auto-editor` | Deletes every boring second |
+| **4** | **Cut** | `AI Shorts Generator` | `Anil-matcha/AI-Youtube-Shorts-Generator` | Finds the viral moment for you |
+| **5** | **Captions** | `WhisperX` | `m-bain/whisperX` | Captions that hit every word |
+| **6** | **Captions** | `faster-whisper` | `SYSTRAN/faster-whisper` | Transcripts 4x faster |
+| **7** | **Tracking** | `MediaPipe` | `google-ai-edge/mediapipe` | Keeps the face in frame, always |
+| **8** | **Tracking** | `Ultralytics YOLO` | `ultralytics/ultralytics` | Follows every person on screen |
+| **9** | **Tracking** | `SAM 2` | `facebookresearch/sam2` | Cut out anyone in one click |
+| **10** | **Polish** | `ProPainter` | `sczhou/ProPainter` | Erase anything from the shot |
+| **11** | **Polish** | `CodeFormer` | `sczhou/CodeFormer` | Blurry faces, sharp again |
+| **12** | **Upscale** | `Real-ESRGAN` | `xinntao/Real-ESRGAN` | Any frame, upscaled to 4K |
+| **13** | **Upscale** | `RIFE` | `hzwer/ECCV2022-RIFE` | Smooth 120fps slow-mo |
+| **14** | **Voice** | `Demucs` | `facebookresearch/demucs` | Voice and music, split apart |
+| **15** | **Voice** | `DeepFilterNet` | `Rikorose/DeepFilterNet` | Studio voice from a noisy room |
+| **16** | **Voice** | `Chatterbox` | `resemble-ai/chatterbox` | A voiceover from one line of text |
+| **17** | **Render** | `OpenCut` | `OpenCut-app/OpenCut` | A free editor, no subscription |
+| **18** | **Render** | `FFmpeg` | `FFmpeg/FFmpeg` | The final MP4, ready to post |
+
+**Pipeline Flow:**
+```
+Download → Cut → Reframe → Polish → Render → Post
+  │         │        │        │       │       │
+  ▼         ▼        ▼        ▼       ▼       ▼
+yt-dlp → PySceneDetect → SAM 2 → ProPainter → OpenCut → FFmpeg
+        auto-editor    YOLO    CodeFormer   (editor)
+        AI Shorts      MediaPipe Real-ESRGAN
+        Generator      SAM 2   RIFE
+        WhisperX       PySceneDemucs
+        faster-whisper Detect DeepFilterNet
+        MediaPipe      Chatterbox
+        Ultralytics YOLO
+```
+
+**Key Insight:** "Download → cut → reframe → polish → render → post. Then check the guide below and never edit a video by hand again."
+
+**Fable 5.2 Note (from @seeconvm reply):** "Fable 5.2 can make a film from one line. It just won't be your film. One line gets you Fable's taste. A director's brief gets you yours."
+
+---
+
+### stickman-video-director Dual Engine
+**Two engines, one skill — choose per project:**
+
+| | **A · Model Engine** | **B · Code Engine (FREE)** |
+|---|---|---|
+| **Runs on** | Video models (Google Flow, etc.) | Local code render — writes animation code, renders locally |
+| **Cost** | Video model credits | Zero video model credits — uses Codex/Claude Code quota |
+| **Best for** | Cinematic fluid motion | Stable characters, precise control, free |
+| **Styles** | 7 cinematic styles | 7 code styles (Minimal Line Art, Cozy Storytelling, Survival Thriller, Historical Cartoon, Character Explainer, Dynamic Meme Animation, Pixel Theater) |
+
+**Code Engine workflow:** Approve script + 20s preview → agent auto-handles assets, code, animation, captions, audio, local render. Thumbnail & Publishing Kit included.
+
+---
+
 ### AI LABS 4-Skill Workflow (from AI LABS video)
 **Four modular skills prevent usage burn and generic output:**
 

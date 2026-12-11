@@ -41,6 +41,7 @@ For an exhaustive machine-readable list, use `routing/skill-index.json`; for hum
 | `latex-resume-compilation` | 1 |
 | `latex-tectonic` | 1 |
 | `life-coach` | 1 |
+| `map-explainer` | 1 |
 | `niri-computer-use` | 1 |
 | `note-taking` | 1 |
 | `omniroute-web-backend` | 1 |
@@ -54,6 +55,7 @@ For an exhaustive machine-readable list, use `routing/skill-index.json`; for hum
 | `web-form-automation` | 1 |
 | `web` | 1 |
 | `youtube-watchlater-reminder` | 1 |
+| `zack-style-explainer` | 1 |
 
 ## High-Value Route Families
 

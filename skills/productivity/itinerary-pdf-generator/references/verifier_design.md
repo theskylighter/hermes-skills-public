@@ -13,7 +13,7 @@ Auto-assigned images from Google Places API research were mismatched:
 - Kalatop (Dalhousie) → showed Kalachakra Temple (Dharamshala)
 - St. John's Church (McLeodganj) → showed Dalai Lama Temple (McLeodganj)
 
-Root cause: `image_query` field in research JSON fetched photos for nearby/related places, not the exact POI.
+Root cause: `image_query` field in research JSON fetched photos for nearby/related places, not the exact POI. **Google Places doesn't respect district boundaries** — Dalhousie and Dharamshala are in the same district (Kangra) but 120km apart; the API returns photos from either town for either query.
 
 ## Architecture
 

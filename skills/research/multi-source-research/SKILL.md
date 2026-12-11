@@ -73,6 +73,34 @@ Cite each claim inline. When sources conflict, present both readings with their 
 
 **Phase 3 — Triage (advanced).** Prioritize depth on high-impact items (coding questions, values assessment, CTC). Demand 3+ confirming sources; secondary logistics need only 1–2.
 
+## Frame-by-Frame Video Analysis (Viral Format Research)
+
+**When to Use:** Analyzing viral video formats (YouTube Shorts, TikTok, Reels) to extract reusable structure, hooks, visual language, and caption strategies.
+
+**Extraction Process:**
+```bash
+# Download video from X/Twitter/YouTube
+yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mp4 "URL"
+
+# Extract frames at 2fps (balance detail vs volume)
+ffmpeg -i video.mp4 -vf "fps=2" frames/frame_%04d.png
+```
+
+**Analysis Template (Per Frame):**
+| Time | Frame | Visual | Caption/Text | Function | Hook Type |
+|------|-------|--------|--------------|----------|-----------|
+| 0:00 | 1 | [Visual description] | "Caption text" | [Hook/Mechanism/Consequence/Climax] | [Curiosity/Shock/Fear/Open Loop] |
+
+**Vision Analysis Prompt (for AI analysis):**
+> Analyze this frame from a viral YouTube Shorts video. Describe: 1) Visual composition/layout, 2) Text overlays/captions, 3) Visual style/aesthetic, 4) What's happening in the scene, 5) Any hooks or attention-grabbing elements
+
+**Key Frame Sampling Strategy:**
+- **2fps extraction** = good balance of detail vs. volume
+- **Key frames to analyze:** Hook (frame 1), first data reveal, each statistic reveal, future date reveal, final frame
+- **Segment boundaries:** Detect via caption changes, visual style shifts, color palette shifts
+
+**Synthesis Output:** 4-act structure table, visual language rules table, caption strategy table, replication checklist
+
 ## Pitfalls
 
 - **Reddit bot block.** Reddit blocks automated access at the network level (datacenter IPs) via Cloudflare — returns a "network security" block page (sometimes with 🐴 title) for all methods: direct site, old.reddit.com, JSON API (.json endpoint), and different subdomains. This is not a per-page block or a user-agent check. Once blocked, all Reddit access methods fail identically. Workaround: use alternative sources for the same data (Medium articles, GitHub repos, DevsUnite, Programming Pathshala, Blind, LinkedIn posts, Quora).

@@ -441,6 +441,15 @@
     "triggers": []
   },
   {
+    "category": "map-explainer",
+    "description": "Make a vertical (9:16) animated map explainer for Reels, Shorts, TikTok or X, every frame drawn by code. A satellite world map fills the frame, the camera flies between places, and glowing zones, wind streaks, arrows, highlighted countries, emoji props, big glowing titles, counting numbers and 2-3 word captions land on the narration. Use when the user wants a \"map explainer\", a geography, climate, weather, history, trade or geopolitics short told on a map, a \"satellite map animation\", or a video \"like those map shorts\". Needs a shell with Node, Playwright and ffmpeg.",
+    "name": "map-explainer",
+    "original_path_key": "map-explainer",
+    "path": "skills/map-explainer/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
     "category": "media",
     "description": "\"Search/download GIFs from Tenor via curl + jq.\"",
     "name": "gif-search",
@@ -1058,6 +1067,15 @@
     "name": "youtube-watchlater-reminder",
     "original_path_key": "youtube-watchlater-reminder",
     "path": "skills/youtube-watchlater-reminder/SKILL.md",
+    "security_review": true,
+    "triggers": []
+  },
+  {
+    "category": "zack-style-explainer",
+    "description": "Make the viral Zack D Films style 3D story reel (\"If you dig a hole in your backyard, you can scuba dive\") for about $2.60 a minute. Claude writes a \"what happens if\" story in the format's exact beat structure, makes a cast sheet and 15-20 matching 3D cutaway stills (gpt-image-2), animates each one (Seedance 1.0 Pro Fast), records a calm narrator with word timings (ElevenLabs), and edits it all in code: fast motion-blur whips on every cut, slow camera moves, word-timed white captions, a soft music bed and whooshes made on your computer. 1080x1920 MP4 + cover, a cost quote before anything is spent and a receipt after. Use when asked for \"a Zack D Films video\", \"3D explainer reel\", \"what happens if video\", \"how weird stuff works video\", \"3D cutaway story\", \"make a 3D story like zack d films\", or \"/explainer3d-reel\".",
+    "name": "explainer3d-reel",
+    "original_path_key": "zack-style-explainer",
+    "path": "skills/zack-style-explainer/SKILL.md",
     "security_review": true,
     "triggers": []
   }

@@ -47,6 +47,28 @@ Every guide follows this single, unified architecture — regardless of company 
 +-----------------------------------------------------------------+
 ```
 
+### v2 Pedagogical Layer (Simple Explanation + Real-World Usage + Analogy)
+
+**Rule: Every technical concept in v2 guides MUST use three distinct columns/layers — never merge them.**
+
+| Column | Purpose | Example (Sliding Window) |
+|--------|---------|--------------------------|
+| **Simple Explanation** | What it is in plain English | "Efficiently scan arrays by maintaining a window" |
+| **Real-World Usage (Industry)** | How it's actually used in production systems | "Network packet processing (rate limiting, DDoS detection), Streaming analytics (real-time dashboards), Video encoding (motion estimation)" |
+| **Analogy (Everyday)** | Comparison to familiar concept | "Security guard checking IDs in a moving line" |
+
+**Pitfall:** The user explicitly corrected the v1 draft where "Real-Life Example" and "Analogy" were merged into one column. These are fundamentally different:
+- **Real-World Usage** = industry application (what engineers actually do with this at Netflix, Uber, etc.)
+- **Analogy** = everyday comparison (what a non-engineer understands)
+
+**Apply this three-column structure in:**
+- Topic overview tables (Module 02 Pros/Cons, Module 03/04/05 What Gets Tested tables)
+- Per-problem breakdowns (🏠 Real-Life Example vs 🎯 Analogy labels)
+- DevOps deep-dive tables (Module 05)
+- HR competency tables (Module 06)
+
+**Never use "Real-Life Example" as a single column covering both** — always separate into two distinct columns/sections.
+
 **Ordering principles:**
 0. **The module set is 1:1 with the candidate's pipeline, and the index is Module 01.** Two rules that are not negotiable:
    - **Every module corresponds to one pipeline stage**, named for that stage. A module that corresponds to no stage is a structural defect, not a stylistic one: the candidate cannot tell which round a topic serves, and ends up reading HR prep before the coding content that feeds the coding round. **Topic banks (DSA, SQL, Core CS) are not modules** — they are material for a round, so they live *inside* the round module that uses them, as numbered sections after that round's own content (e.g. a DSA bank becomes §11–§21 of the OA module, with a "Part 1 / Part 2" divider so the reader knows why a second body of content follows). Delete the standalone topic-bank file; do not renumber it to hide it.
@@ -57,7 +79,7 @@ Every guide follows this single, unified architecture — regardless of company 
 3. **No cover page fluff** — no author bylines, version tables, creation dates, "how this built" disclaimers. Title + 1-line purpose + "How to Use" (3 bullets max).
 4. **Company Research LAST-ish (Section 12)** — keep to 1-2 pages. Enough for "Why [Company]?" answer. Not a Wikipedia entry.
 4. **Question banks dominate** — Sections 6-9 should be 60%+ of total page count.
-5. **Fresher-framed HR answers** — all HR behavioral answers must be framed as a B.Tech/M.Tech final-year student or recent graduate, NOT as a working professional. Use phrases like "During my internship" and "my course project" not "at my company."
+5. **Fresher-framed HR answers** — all HR behavioral answers must be framed as a B.Tech/M.Tech final-year student or recent graduate, NOT as a working professional. Use phrases like "During my internship" and "my course project" not "at my company." **The current target persona is a B.Tech AI & Data Engineering student at VIT Bhopal (CGPA 8.8, batch 2027) with ML project experience (Flask/BERT/Scikit-learn) pivoting to DevOps — frame all narratives accordingly.**
 6. **Cover the language and topic spread the assessment ACTUALLY asks — never assume the five formats cover it.** Tabulate what the DB rows (and candidate reports) really contain before choosing module content. Verified example: Accenture's OA asks JavaScript semantics, CSS/DOM, C++ bit-shift expressions, and Java integer-overflow trace questions alongside the usual CS core — none of which fit the Core CS 9-part shape. A web-development question is answered as a worked trace, not stretched into a template section. Also expect read-the-code output questions, OS/CN/security MCQs (file permissions, environment variables, symmetric vs asymmetric crypto, SQL injection vs XSS vs CSRF, SLO vs SLA), and — for GenAI-weighted roles — AI alignment, prompt injection, and generative-AI misconception MCQs. `has_diagram`/`code_snippets` set means the guide must supply a diagram or code block, not prose. The formats are a template, not a checklist.
 - **General/high-level technical content** — technical round answers should be general and conceptual, NOT enterprise-specific (e.g., avoid SAP, ERP, HANA framing unless the company asks). Use universal examples (PaymentGateway, NotificationService, BankAccount) instead. When covering a language or stack the user says they have forgotten, write it at full recall depth — box model, coercion tables, which function throws — rather than assuming prior fluency. A note that the topic "should be familiar" produces a module they cannot use.
 7. **Full topic descriptions in Core CS** — each topic row in the Master Index must have a full sentence description of what to study, NOT just 2-word summaries. Example: "Trees (BST, BT, traversals, LCA, serialization)" not just "Trees."
@@ -269,7 +291,7 @@ After any build or restructure, run `scripts/audit_modules.py <guide-dir> --pdf`
 
 **The guide is not done until the user actually holds the files.** A guide that exists only on disk has not been delivered. After generating PDFs, send them and confirm the attachments landed — for Discord, use the uploader in the separate `discord-api-posting` skill, because a `MEDIA:` reply tag can post its text while silently dropping the attachment.
 
-### Phase 2: Content Analysis (60 min, 4-6 parallel background subagents)
+### Phase 2: Content Analysis (60 min, 7 parallel background subagents)
 
 **This phase MUST run as parallel subagents — never inline.** Research is I/O-bound and parallelizes perfectly. Inline research is 5x slower and blocks the user.
 
@@ -281,6 +303,8 @@ After any build or restructure, run `scripts/audit_modules.py <guide-dir> --pdf`
 - **sa-5: X/Twitter Research** — Hiring manager threads, candidate debriefs (see `references/x_research_guide.md`)
 - **sa-6: Reddit/Community Forum Research** — Culture sentiment, "worth joining" threads, negative/contrarian signal not present in structured sources; falls back to Blind/Fishbowl when direct Reddit search underperforms (tested limitation — see `references/reddit_research_guide.md`)
 - **sa-7: YouTube Research** — Spoken interview-experience accounts + linked artifacts (PDFs in descriptions). Direct video-page fetch is rate-limited
+
+**Progress reporting:** For long multi-agent fan-outs, send a concise status ping to the user every ~4 minutes (e.g., "Phase 2: 3/7 subagents complete, 4 still running"). This keeps the user informed without blocking the parallel work.
 
   **MANDATORY: a video ID in a search result is NOT a checked video.** Search returns titles and URLs; that proves the video exists, not that its content was read. Every video listed as a source must have its transcript actually extracted and quoted. Verify with `scripts/yt_fetch.py <video_id>...` (uses `yt-dlp`, writes `{"transcript": ...}` to JSON) — a title-only hit yields `transcript_chars=0`.
 
@@ -325,7 +349,15 @@ Every company guide is built from the following module types. Build each module 
 
 **Pitfall — treating a coding round as DSA-only.** Many campus coding rounds are **three separate tasks, not one**: a DSA/backend problem, a SQL join query, AND a frontend or web-development task. Task three is eliminatory on the same terms as the others and is the task candidates prepare least for, because it does not fit the DSA format and does not look like "coding." Give it real estate in a round module: the skills are selector matching, the CSS box model and specificity, DOM lookup, event handling, and `textContent` vs `innerHTML`. The dominant failure mode is a selector that matches nothing, so `querySelector` returns `null` and the method call throws — make "verify every selector matches before writing logic" an explicit rule. Note that these tasks are usually **edit-a-supplied-mini-project, never build-from-scratch**, so the preparation target is reading unfamiliar code and making a targeted change, not frontend proficiency. When a role's evidence shows a web task, give it its own module rather than a subsection.
 
-**Pitfall — forcing DSA into roles where it's not asked.** A generic SDE-oriented template (OOP/DBMS/OS/CN/DSA/SQL as default sections) can mislead when applied to a non-SDE role. If research surfaces that the company's role is data science, ML/AI, analytics, or any track where DSA is absent from candidate reports and the JD, do NOT include a DSA question bank just because the template has one. Follow the actual evidence: weight ML fundamentals, stats, SQL (if data-facing), and domain-specific topics instead. The Celebal Technologies Data Science & AI campus guide (2027) is the reference case — zero DSA in the JD, zero DSA in candidate reports, heavy weighting on LLMs/RAG/Agentic AI/ML fundamentals instead. When in doubt about whether DSA applies to a role, check: (a) the JD's KRA/desired-skills list for 'data structures', 'algorithms', 'LeetCode', or coding-round language; (b) 2+ candidate reports for whether DSA/coding rounds were mentioned; (c) whether the OA platform is known to be coding-based or MCQ-based. If all three are silent or point away from DSA, drop it. **Duplicate content freely across modules** — a topic like SQL or the "why this company" narrative may appear in multiple modules with the full answer written out each time. Do NOT cross-reference between modules to complete an answer; the user does not want to jump between files.
+**Pitfall — forcing DSA into roles where it's not asked.** A generic SDE-oriented template (OOP/DBMS/OS/CN/DSA/SQL as default sections) can mislead when applied to a non-SDE role. If research surfaces that the company's role is data science, ML/AI, analytics, or any track where DSA is absent from candidate reports and the JD, do NOT include a DSA question bank just because the template has one. Follow the actual evidence: weight ML fundamentals, stats, SQL (if data-facing), and domain-specific topics instead. The Celebal Technologies Data Science & AI campus guide (2027) is the reference case — zero DSA in the JD, zero DSA in candidate reports, heavy weighting on LLMs/RAG/Agentic AI/ML fundamentals instead. When in doubt about whether DSA applies to a role, check: (a) the JD's KRA/desired-skills list for 'data structures', 'algorithms', 'LeetCode', or coding-round language; (b) 2+ candidate reports for whether DSA/coding rounds were mentioned; (c) whether the OA platform is known to be coding-based or MCQ-based. If all three are silent or point away from DSA, drop it.
+
+**Pitfall — generic DevOps Intern template when role is AI Infrastructure focused.** Some companies (e.g., Arrise Solutions) hire DevOps Interns specifically for an **AI Infrastructure track** — the JD emphasizes ML model deployment, MLOps, GPU serving, drift detection, and platform engineering for data science workflows. Do NOT treat this as a generic "manage servers" DevOps role. The prep must bridge the candidate's ML background (training, notebooks, experimentation) to DevOps (CI/CD, containerization, monitoring, scaling) with concrete project translations:
+- ML model → containerized API (Docker multi-stage)
+- Manual retrain → Airflow/Argo pipeline with MLflow registry
+- Flask dev server → Triton/KServe with HPA on GPU metrics
+- Local GPU → spot instances + batch inference cost optimization
+- Accuracy metrics → prediction confidence drift alerts (Evidently/WhyLabs)
+Weight the question bank toward: ML serving patterns, GPU scheduling, feature stores, model registries, A/B testing infrastructure — NOT generic Linux/Networking trivia. The candidate's ML projects become the primary evidence of DevOps aptitude. **Duplicate content freely across modules** — a topic like SQL or the "why this company" narrative may appear in multiple modules with the full answer written out each time. Do NOT cross-reference between modules to complete an answer; the user does not want to jump between files.
 
 **Module 1 — Company & Fit Decision Pack** (builds on sa-0 pipeline + sa-3/sa-4/sa-5/sa-6 company/context research)
 
@@ -606,7 +638,7 @@ Run this audit on every round module before delivery. If any check fails, add th
 **Pipeline (2025-26):** CoCubes OA → Values/SJT → PPT → Tech Interview (Zoom) → HR Interview
 **CTC:** ₹9-13 LPA | **Locations:** Pune, Hyderabad, Bangalore
 
-## Delivery (standing user preference — environment-aware)
+### Delivery (standing user preference — environment-aware)
 
 - Never paste guide markdown into chat as a text message. Always deliver as file attachments: the markdown plus a regenerated PDF.
 - **On the user's own system (vault-based setup):** keep a vault copy at `~/Documents/Obsidian Vault/CAREER/Interview-Prep/Campus Guides/<Company>/<Company>_sde_campus_guide_vN.md` (versioned, old versions preserved for comparison), stage /tmp copies, and send both files via `MEDIA:/absolute/path`.
@@ -616,6 +648,8 @@ Run this audit on every round module before delivery. If any check fails, add th
 - Before any Section 10 content ships, confirm the de-identification pass (see `references/linkedin_research_guide.md` / `x_research_guide.md` / `references/reddit_research_guide.md`) actually ran — no real names or handles in guide prose, ever, even from public posts.
 - **File naming for delivery:** prepend numeric reading-order prefix to each filename (e.g., `01_BM_CompanyFit_v1.pdf`, `02_BM_Pipeline_v1.pdf`). This lets the reader understand reading order at a glance.
 - **Send PDFs as documents, not images.** Sending a PDF via an image mechanism causes the recipient's viewer to render it as an image — which the user has explicitly rejected. Always verify the send mechanism treats PDFs as documents. When using `MEDIA:`, the platform auto-detects file type; verify after sending that the recipient sees a downloadable document, not an image thumbnail.
+- **Discord delivery when `MEDIA:` silently drops attachments:** the `MEDIA:/absolute/path` tag can post its text while dropping every file. After sending, call the `discord` tool's `fetch_messages` to confirm the message has a non-empty `attachments` array. If empty, STOP retrying `MEDIA:` and upload through the `discord-api-posting` skill's `scripts/discord_upload.py` (uses the gateway venv's discord.py). Do NOT curl to a guessed `chat_id` — that sends to the wrong channel and the user receives nothing in-session.
+- **Version management:** Keep both v1 (dense reference) and v2 (pedagogical with 3-column structure) as separate files. The user wants both versions preserved. Create separate zips for v1+v2 combined and v2-only when requested.
 
 ### Pitfalls
 
