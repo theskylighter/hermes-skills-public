@@ -245,6 +245,10 @@ For tasks where you want irregular/surprise delivery rather than a fixed schedul
 
 For a persistent daily deadline tracker that reads a TSV master list and fires multiple times per day, see [references/deadline-tracker.md](references/deadline-tracker.md) — TSV data source, bash report script, 3×/day cron, auto-excludes past deadlines, highlights NEXT deadline with dashed boundary.
 
+## Notion To-Do Reminder (Periodic Extraction)
+
+For a recurring reminder that fetches unchecked to-do items from a Notion page (handling nested columns/toggles and filtering empty placeholder checkboxes), see [references/notion-reminder-pattern.md](references/notion-reminder-pattern.md) — Notion API data source, awk extraction, daily cron, Discord delivery.
+
 ## Response Wrapping Control
 
 By default, cronjob deliveries are wrapped with a header (`Cronjob Response: <name>\njob_id: ...`) and footer (`To stop or manage this job, send me a new message ...`). To disable this wrapper:

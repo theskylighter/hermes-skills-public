@@ -207,6 +207,8 @@ urls = extract_image_urls_from_html(html, provider)
 **Enhanced Instagram workflow (new this session)**:
 - **Google Search + `site:instagram.com`**: Search `site:instagram.com "PLACE NAME"` on Google Images to find specific Instagram posts with high-resolution images. Extract post URLs, then navigate to posts via `browser_exec` to extract full-resolution images from the DOM (1440x1546 from `instagram.fdel29-1.fna.fbcdn.net` / `scontent.cdninstagram.com`).
 - **Computer-use AT-SPI automation (niri/Wayland)**: Use `mcp__computer_use_linux__*` tools to drive the user's actual browser (Zen Browser/Chrome) for complex Instagram interactions — navigate to location pages, search hashtags, handle login, extract full-res images via canvas download. This works on the user's desktop with their logged-in session.
+  - **Instagram location page URL pattern**: `instagram.com/<location_handle>/` (e.g., `instagram.com/bhagsu_waterfall/`) — click posts in 3-column grid (starts ~x=302, y=319), modal opens with post URL in browser address bar (element_index 40), use "Next" button (element_index 68) to cycle posts.
+  - **Canvas download**: `canvas.toDataURL('image/jpeg', 0.9)` then base64 decode — direct `requests.get()` to Instagram CDN fails with 403.
 - **Instagram CDN patterns**: Images hosted on `instagram.fdel29-1.fna.fbcdn.net` and `scontent.cdninstagram.com` with `stp=dst-jpg_e35_tt6` params. Extract full URLs from `img` elements in the post DOM.
 - **Credit**: "Photo: @username / Instagram" (extract from alt text or profile link).
 
@@ -367,6 +369,22 @@ All PDFs use exact design tokens: 2400×3000px, Poppins/Barlow Condensed, #F76A1
 
 - **Portrait images on Flickr**: Many Flickr travel photos are portrait orientation (<800px wide). Verifier L0 flags these but they're usable for the layout — the renderer handles aspect ratios correctly. Don't reject them.
 
+- **Instagram images are typically portrait (4:5)**: Default cover-crop (fit_mode="cover") distorts them. Use `fit_mode="contain"` in trip JSON or rely on auto-detection (checks if "instagram" in credit/image path). The `photo()` method now supports three modes:
+  - `"cover"` (default) — crops to fill box (legacy behavior, zero breaking changes)
+  - `"contain"` — fits inside, preserves aspect ratio, letterbox/pillarbox with paper background
+  - `"fill"` — stretches to fill (not recommended)
+  Add `"fit_mode": "contain"` to any image slot in trip JSON, or let auto-detection handle Instagram images.
+
+- **Paper background for letterboxing**: Added `paper: "#FAF6F0"` color to design_tokens.json for the contain-mode canvas. Matches Trek Shrek paper texture aesthetic.
+
+- **Instagram artifact preprocessor**: New module `scripts/instagram_preprocessor.py` removes UI artifacts before images enter PDF pipeline:
+  1. Gradient crop (bottom 12-15%) — detects Instagram story/reel UI gradients
+  2. OCR edge cleanup — finds @handles, #hashtags, location pins (📍) near edges via pytesseract, inpaints them
+  3. Optional vision ML backend (Moondream/Gemini) for complex cases
+  Run at fetch time (browser_exec), not render time, to keep render fast.
+
+- **Verifier min_width for Instagram**: Create `verifier.json` per-trip with `min_width: 400` for Instagram portrait images (they're narrower than default 800px threshold). All existing trips render identically — zero breaking changes.
+
 - **Thrillophilia as premium image source**: Travel platform with original photography (often Shutterstock licensed). Extract `media2.thrillophilia.com` URLs from blog pages. High-quality, correctly attributed. Use for hero/cover images where quality matters most.
 
 - **Cross-location contamination**: Google Places doesn't respect district boundaries. When querying for a place in Dalhousie, it may return photos from Dharamshala (same district, 120km away). The verifier's L1 provenance check catches this via `matched_name` mismatch. Always verify before render.
@@ -376,3 +394,127 @@ All PDFs use exact design tokens: 2400×3000px, Poppins/Barlow Condensed, #F76A1
 - **Instagram CDN patterns**: Images hosted on `instagram.fdel29-1.fna.fbcdn.net` and `scontent.cdninstagram.com` with `stp=dst-jpg_e35_tt6` params. Full resolution 1440x1546 from post DOM.
 
 - **Computer-use AT-SPI on niri/Wayland**: Works with `mcp__computer_use_linux__*` tools. XWayland available. Drive user's logged-in Zen Browser for Instagram auth, complex nav, CAPTCHA, file ops. Workflow: capture(app) → activate(address_bar) → Ctrl+a → type_text(url) → Return → wait → get_app_state() → get_tree_page(query="img") → extract URLs → canvas.toDataURL() download.
+
+## Template Redesign (Latest Session)
+
+### New Photo Presets System
+`design_tokens.json` now includes `image_presets` with 9 presets for consistent image treatment:
+```json
+"image_presets": {
+  "cover_hero": {"fit": "cover", "radius": 0, "border": 0, "bleed": true},
+  "cover_partial": {"fit": "cover", "radius": 0, "border": 0, "fade_bottom": true},
+  "place_card": {"fit": "cover", "radius": 12, "border": 2, "color": "blue"},
+  "day_hero": {"fit": "cover", "radius": 16, "border": 3, "color": "blue"},
+  "day_secondary": {"fit": "contain", "radius": 12, "border": 2, "color": "divider"},
+  "accom_thumb": {"fit": "cover", "radius": 8, "border": 1, "color": "divider", "size": [120, 90]},
+  "timeline_thumb": {"fit": "cover", "radius": 8, "border": 1, "color": "divider", "size": [80, 80]},
+  "divider_hero": {"fit": "cover", "radius": 0, "border": 0, "height": 400},
+  "places_hero": {"fit": "cover", "radius": 0, "border": 0}
+}
+```
+
+### Updated `photo()` Method
+```python
+def photo(self, ref, box, preset="place_card", credit=None, **override):
+    p = dict(self.t["image_presets"][preset])
+    p.update(override)
+    # ... uses preset values for fit_mode, radius, border, color, focus
+```
+- All calls now use `preset="..."` instead of manual radius/border/fit_mode
+- `**override` allows per-call adjustments (e.g., `fit_mode="contain"`)
+- Auto-detection for Instagram images handled at call sites
+
+### New Features Implemented
+1. **Timeline thumbnails** — `sec_brief()` now renders 80×80 thumbnails per day using `timeline_thumb` preset
+2. **Day secondary images** — `sec_days()` supports `image_2` + `credit_2` fields, renders below bullets if space using `day_secondary` preset
+3. **Accommodation gallery** — `sec_accommodation()` adds photo column to table + dedicated gallery page using `accom_thumb` preset
+4. **Places hero** — `sec_places()` supports `places_hero` field for full-bleed hero above grid
+5. **Cover-only paper texture** — `framed_page(cover=True)` only draws paper.jpg on cover pages
+6. **Frame stroke: 10→2px** — Modern hairline frame
+7. **Paper background for contain mode** — Added `paper: "#FAF6F0"` color for contain-mode letterboxing
+
+### Design Tokens Updates
+```json
+{
+  "frame": {"stroke": 2},  // was 10
+  "footer": {"stretch": 1.0, "letter_spacing": 0.15},  // no horizontal stretch
+  "day": {"radius": 16, "border": 3, "gallery_image": [...]},
+  "body": {"size": 58, "min_size": 54, "leading": 1.35},
+  "list": {"size": 58, "min_size": 54, "leading": 1.35, "presets": {...}},
+  "timeline": {"text_size": 58, "thumb_size": 80, "thumb_gap": 16},
+  "places": {"border": 8, "radius": 12, "caption_size": 48, "hero_height": 800},
+  "image_presets": {...},
+  "content_start": {"hero": 500, "section": 560, "table": 520, "day": 780},
+  "title_baselines": {"hero": 466, "section": 380, "compact": 320}
+}
+```
+
+### New Image Count (Doubled)
+| Section | Before | After |
+|---------|--------|-------|
+| Brief Timeline | 0 | 4 thumbnails |
+| Places | 8 | 8 + hero |
+| Days | 4 | 4 + secondary |
+| Accommodation | 0 | 3 table thumbs + gallery |
+| **Total** | **~12** | **~22-25** |
+
+## Updated Verified Workflow
+
+1. **Auto-generate**: `generate_itinerary.py auto "Destination" --days N -w work_dir`
+   - Runs research → draft → images → render in sequence
+   - Creates `work_dir/research.json`, `work_dir/trip.json`, `work_dir/draft.pdf`, `work_dir/preview/`
+   - Uses `--verify-mode lenient` for draft render (blocks only on FAIL, not UNSURE)
+
+2. **Image fetching priority** (refined from Dharamshala rebuild):
+   - **Instagram via Google Search + browser** (`site:instagram.com "PLACE"` on Google Images → extract post URLs → navigate to posts → extract full-res images from DOM)
+   - **Instagram via computer-use AT-SPI** (drive user's logged-in Zen Browser on niri/Wayland for location pages, hashtags, login)
+   - **Instagram via browser** (user logged in — best for authentic traveler photos)
+   - **Flickr** (best all-around for travel: CC BY-NC-SA 2.0, 1024px+, no rate limits)
+   - **Thrillophilia** (premium original photography, `media2.thrillophilia.com` URLs from blog pages)
+   - Google Places API (best for specific POIs, proper attribution) — **but verify cross-location contamination**
+   - Unsplash (hero/landscape shots)
+   - Wikimedia Commons via browser (avoids 429 rate limits on direct requests)
+   - Google Images via browser (broad coverage)
+   - **Computer-use AT-SPI automation** (drive user's logged-in browser on niri/Wayland for complex interactions)
+
+**Instagram location page URL pattern**: `instagram.com/<location_handle>/` (e.g., `instagram.com/bhagsu_waterfall/`) — click posts in 3-column grid (starts ~x=302, y=319), modal opens with post URL in browser address bar (element_index 40), use "Next" button (element_index 68) to cycle posts.
+
+**Instagram CDN patterns**: `instagram.fdel29-1.fna.fbcdn.net` and `scontent.cdninstagram.com` with `stp=dst-jpg_e35_tt6` params. Full resolution 1440x1546 from post DOM.
+
+3. **Image-place verification (CRITICAL)**:
+   - Auto-assigned images from Google Places research were mismatched (query ≠ actual photo content)
+   - **Always verify**: cross-reference `credits.json` query with place name before final render
+   - Manual mapping: `trip_final_v3.json` corrected all 13 images to match actual locations
+   - **Verifier design**: See `references/verifier_design.md` — pluggable vision backends (Moondream, Gemini, Codex CLI, Claude, GPT-4V, local LLM, none) with graceful degradation; no hard dependency on Moondream
+
+4. **Instagram integration**:
+   - User's logged-in browser session works: `new_tab("https://www.instagram.com/explore/tags/TAG/")`
+   - Extract `scontent.cdninstagram.com` / `instagram.fdel29-1.fna.fbcdn.net` URLs from `img` elements
+   - **Direct `requests.get()` to Instagram CDN fails with 403** — use browser canvas download: `canvas.toDataURL('image/jpeg', 0.9)` then base64 decode
+   - Credit: "Photo: @username / Instagram"
+   - Google Search approach: `site:instagram.com "PLACE NAME"` on Google Images → extract post URLs → `browser_exec` navigate to posts → extract full-res images (1440x1546)
+   - Computer-use AT-SPI: drive logged-in Zen Browser for location/hashtag pages requiring auth
+
+5. **Wikimedia Commons rate limits**:
+   - Direct `requests.get()` to `upload.wikimedia.org` returns 429 after ~3 requests
+   - **Fix**: Use browser to navigate to file page, then download via browser context
+   - Or add 5-10s delays between direct requests
+
+6. **Complete output verification**:
+   - Auli: 13 pages ✓ (matches original)
+   - Munsiyari: 12 pages ✓ (matches original)
+   - Dharamshala-McLeodganj-Dalhousie: 19 pages ✓ (new 5-day itinerary)
+   - Manali 3D2N Student Budget: 19 pages ✓ (student budget edition)
+   - All PDFs: 2400×3000px, Poppins/Barlow Condensed, #F76A12/#08537B palette, framed pages with orange wave footer
+
+## Notes
+
+- All geometry in `design_tokens.json` is in source pixels (2400×3000); PDF uses `pt_per_px = 0.24`
+- Fonts are OFL-licensed (Poppins, Barlow Condensed) — safe for commercial use
+- Brand assets (logo, wave, paper texture, icons) extracted from sample PDFs
+- Research module uses DuckDuckGo HTML scrape + optional Google Places API
+- Image fetcher prefers Google Places Photos, falls back to Unsplash, then Wikimedia Commons (CC0/CC-BY only)
+- **Hermes venv python path**: `~/.hermes/installs/67ba33e99c4533f3/environments/26b42a01625b4f4487b432005f9b3a81/venv/bin/python` — always use this for the skill
+- **Preview generation**: `render` subcommand with `--preview` outputs page PNGs via pymupdf for visual verification
+- **Draft mode**: `--draft` flag allows TODO placeholders in validation; omit for production PDFs
+- **Browser research fallback**: When APIs lack detail, use `browser_exec` to scrape travel sites (TripAdvisor, Holidify, travel blogs) for detailed day-by-day itineraries, then manually build trip JSON

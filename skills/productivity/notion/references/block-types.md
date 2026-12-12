@@ -109,4 +109,24 @@ Rich text arrays contain objects with `.plain_text` — concatenate them for rea
 
 ---
 
+## Extracting actionable to-do items from Notion-flavored markdown
+
+When a page uses nested columns, toggles, and `<details>` blocks (Notion-flavored markdown from `/markdown` endpoint), plain `grep '- \[ \]'` catches empty checkboxes inside column/toggle structures. Use awk to filter only items with actual content:
+
+```bash
+# Fetch markdown
+markdown=$(curl -s "https://api.notion.com/v1/pages/{page_id}/markdown" \
+  -H "Authorization: Bearer $NOTION_API_KEY" \
+  -H "Notion-Version: 2025-09-03" | jq -r '.markdown')
+
+# Extract unchecked to-do items with non-empty content
+items=$(echo "$markdown" | awk '/^[[:space:]]*- \[ \] / {sub(/^[[:space:]]*- \[ \] /, ""); if (length($0) > 0 && $0 !~ /^[[:space:]]*$/) print}')
+```
+
+**Why awk over grep+sed:** The Notion markdown nests checkboxes under column/toggle blocks with preserved indentation. `grep -E '^\s*- \[ \]'` matches the checkbox lines but `sed` removal leaves indentation artifacts. Awk handles both the prefix removal and empty-line filtering in one pass.
+
+**Pitfall — empty checkboxes in column layouts:** Notion renders empty columns (e.g., "Groceries & Pantry" with no items yet) as `- [ ]` on their own line. These appear in the markdown and must be filtered out — they are not actionable items.
+
+---
+
 *Contributed by [@dogiladeveloper](https://github.com/dogiladeveloper)*

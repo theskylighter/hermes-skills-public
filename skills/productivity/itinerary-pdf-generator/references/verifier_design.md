@@ -60,6 +60,8 @@ The vision layer is a **Source** with multiple backends. The verifier tries them
 | **Local text LLM (judge)** | `local_llm` | Ollama + `qwen2.5:3b-instruct` | Judges descriptions (optional) |
 | **None** | `none` | — | Skip vision layer |
 
+**Codex CLI command**: `codex exec --skip-git-repo-check "Analyze this image: path.jpg"` provides GPT-4o vision when Codex auth exists. Add to `verifier.json` backends list after Moondream/Gemini.
+
 **Prompt strategy (all backends):** Ask only to **describe**: `Describe this image.` Do NOT ask yes/no or multiple-choice — Moondream gives garbage on those. Parse description with lexicon in our code.
 
 **Lexicon (configurable, extendable):**

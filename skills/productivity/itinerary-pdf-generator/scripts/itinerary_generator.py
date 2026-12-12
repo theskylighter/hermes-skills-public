@@ -88,19 +88,38 @@ class ItineraryGenerator:
         self.warnings.append(f"image not found: {ref}")
         return None
 
-    def photo(self, ref, box, radius=0, border=0, focus=(0.5, 0.5), credit=None):
-        """Cover-crop an image into box with a rounded blue border. Placeholder if missing."""
+    def photo(self, ref, box, preset="place_card", credit=None, **override):
+        """Draw image using a preset from design_tokens.json.
+        
+        presets: cover_hero, cover_partial, place_card, day_hero, day_secondary, 
+                 accom_thumb, timeline_thumb, divider_hero, places_hero
+        override: any preset key can be overridden (fit_mode, radius, border, color, etc.)
+        """
+        p = dict(self.t["image_presets"][preset])
+        p.update(override)
         x0, y0, x1, y1 = box
         w, h = x1 - x0, y1 - y0
         path = self.resolve(ref)
         self.c.saveState()
         clip = self.c.beginPath()
-        clip.roundRect(x0, self.H - y1, w, h, radius)
+        clip.roundRect(x0, self.H - y1, w, h, p.get("radius", 0))
         self.c.clipPath(clip, stroke=0, fill=0)
         if path:
             with Image.open(path) as im:
                 im = ImageOps.exif_transpose(im).convert("RGB")
-                im = ImageOps.fit(im, (int(w), int(h)), Image.LANCZOS, centering=tuple(focus))
+                fit_mode = p.get("fit_mode", "cover")
+                if fit_mode == "contain":
+                    im.thumbnail((int(w), int(h)), Image.LANCZOS)
+                    paper_color = HexColor(self.t["colors"].get("paper", "#FAF6F0"))
+                    canvas = Image.new("RGB", (int(w), int(h)), (250, 246, 240))
+                    cx = (int(w) - im.width) // 2
+                    cy = (int(h) - im.height) // 2
+                    canvas.paste(im, (cx, cy))
+                    im = canvas
+                elif fit_mode == "fill":
+                    im = im.resize((int(w), int(h)), Image.LANCZOS)
+                else:
+                    im = ImageOps.fit(im, (int(w), int(h)), Image.LANCZOS, centering=tuple(p.get("focus", (0.5, 0.5))))
                 buf = io.BytesIO()
                 im.save(buf, "JPEG", quality=90)
             buf.seek(0)
@@ -111,13 +130,14 @@ class ItineraryGenerator:
             if not ref:
                 self.warnings.append(f"page {self.page_no}: no photo supplied")
         self.c.restoreState()
+        border = p.get("border", 0)
         if border:
-            self.c.setStrokeColor(self.color("blue"))
+            self.c.setStrokeColor(self.color(p.get("color", "blue")))
             self.c.setLineWidth(border)
-            self.c.roundRect(x0, self.H - y1, w, h, radius, stroke=1, fill=0)
+            self.c.roundRect(x0, self.H - y1, w, h, p.get("radius", 0), stroke=1, fill=0)
         if credit and path:
-            size = self.fit(credit, "regular", 24, w - 2 * radius)
-            self.text(x1 - radius, y1 + 34, credit, "regular", size, "timeline", "right")
+            size = self.fit(credit, "regular", 24, w - 2 * p.get("radius", 0))
+            self.text(x1 - p.get("radius", 0), y1 + 34, credit, "regular", size, "timeline", "right")
 
     def sprite(self, name, x, y, w=None, h=None):
         """Draw a transparent PNG with its top-left at (x, y), keeping aspect ratio."""
@@ -151,9 +171,10 @@ class ItineraryGenerator:
         self.c.restoreState()
         self.c.showPage()
 
-    def framed_page(self):
+    def framed_page(self, cover=False):
         self.new_page()
-        self.c.drawImage(str(ROOT / "assets/brands/trekshrek/paper.jpg"), 0, 0, self.W, self.H)
+        if cover:
+            self.c.drawImage(str(ROOT / "assets/brands/trekshrek/paper.jpg"), 0, 0, self.W, self.H)
         f = self.t["frame"]
         for seg in ((f["left"], f["top"], f["right"], f["top"]), (f["left"], f["top"] - 4, f["left"], 2900),
                     (f["right"], f["top"] - 4, f["right"], 2900)):
@@ -260,17 +281,19 @@ class ItineraryGenerator:
         cv = d["cover"]
         style = cv.get("style") or self.template.get("cover_style", "badge")
         g, s = self.t["cover"], self.t["cover"][style]
-        self.new_page()
-        if cv.get("full_bleed"):  # artwork that already has sky + subject composed
-            self.photo(cv.get("image"), (0, 0, self.W, self.H), focus=cv.get("focus", (0.5, 0.5)))
+        self.framed_page(cover=True)
+        if cv.get("full_bleed"):
+            fit_mode = cv.get("fit_mode", "cover")
+            self.photo(cv.get("image"), (0, 0, self.W, self.H), focus=cv.get("focus", (0.5, 0.5)), fit_mode=fit_mode)
         else:
             self.rect(0, 0, self.W, self.H, "sky")
             top, path = g["photo_top"], self.resolve(cv.get("image"))
-            if path:  # landscape art keeps its full width and sits on the bottom edge
+            if path:
                 with Image.open(path) as im:
                     iw, ih = ImageOps.exif_transpose(im).size
                 top = min(max(top, self.H - self.W * ih / iw), 1350)
-            self.photo(cv.get("image"), (0, top, self.W, self.H), focus=cv.get("focus", (0.5, 0.5)))
+            fit_mode = cv.get("fit_mode", "cover")
+            self.photo(cv.get("image"), (0, top, self.W, self.H), focus=cv.get("focus", (0.5, 0.5)), fit_mode=fit_mode)
             sky = HexColor(self.t["colors"]["sky"])
             self.fade(top - 2, top + 520, sky, 1, 0)
         if cv.get("credit"):
@@ -345,6 +368,9 @@ class ItineraryGenerator:
             self.line(x, top_bus + bh, x, end_bus, "timeline", 7, dash=(24, 14))
             self.sprite("bus.png", x - bw / 2, top_bus, bw, bh)
             self.sprite("bus.png", x - bw / 2, end_bus, bw, bh)
+            # Timeline thumbnails
+            thumb = t.get("thumb_size", 80)
+            gap = t.get("thumb_gap", 16)
             for r, lines, y in zip(chunk, wrapped, ys):
                 self.c.setFillColor(self.color("timeline"))
                 self.c.circle(x, self.H - y, t["dot"], stroke=0, fill=1)
@@ -352,17 +378,28 @@ class ItineraryGenerator:
                 lh = t["text_size"] * 1.35
                 for j, ln in enumerate(lines):
                     self.text(t["text_x"], y + 23 + (j - (len(lines) - 1) / 2) * lh, ln, "medium", t["text_size"], "timeline")
+                # Thumbnail for this day
+                thumb_img = r.get("image")
+                if thumb_img:
+                    ty = y - thumb // 2
+                    tx = x + t["dot"] + gap + 10
+                    self.photo(thumb_img, (tx, ty, tx + thumb, ty + thumb), preset="timeline_thumb", credit=r.get("credit"))
             self.end_page()
 
     def sec_places(self, d):
         places = d.get("places") or []
         p = self.t["places"]
+        # Places hero page
+        if d.get("places_hero"):
+            self.framed_page()
+            self.photo(d.get("places_hero"), (0, 0, self.W, p["hero_height"]), preset="places_hero")
+            self.end_page()
         for start in range(0, len(places), 6):
             chunk = places[start:start + 6]
             self.framed_page()
             self.title("POPULAR PLACES", font="medium")
             for place, box in zip(chunk, p["layouts"][str(len(chunk))]):
-                self.photo(place.get("image"), box, p["radius"], p["border"], place.get("focus", (0.5, 0.5)))
+                self.photo(place.get("image"), box, preset="place_card", credit=place.get("credit"))
                 name = place["name"].upper()
                 cx = (box[0] + box[2]) / 2
                 self.text(cx, box[3] + 83, name, "semibold", self.fit(name, "semibold", p["caption_size"], box[2] - box[0] + 100), "blue", "center")
@@ -410,12 +447,22 @@ class ItineraryGenerator:
                     shift = max(0, extra - 40)
                     box[1] += shift
                     box[3] += shift
-                    self.photo(day.get("image"), box, t["radius"], t["border"], day.get("focus", (0.5, 0.5)), day.get("credit"))
+                    # Primary day image
+                    fit_mode = day.get("fit_mode", "cover")
+                    if "instagram" in day.get("credit", "").lower() or "instagram" in day.get("image", "").lower():
+                        fit_mode = "contain"
+                    self.photo(day.get("image"), box, preset="day_hero", fit_mode=fit_mode, credit=day.get("credit"))
                     y = t[key + "body"] + shift
                 else:
                     y = t[key + "baseline"] + 220
                 items = rest + ([{"heading": "", "lines": [note]}] if note else [])
                 left = self.flow(items, y, body["bottom"], bullet, body)
+                # Secondary image (if space on this page)
+                if not cont and not left and day.get("image_2"):
+                    gallery_box = t.get("gallery_image", [217, 1450, 2128, 1850])
+                    gx0, gy0, gx1, gy1 = gallery_box
+                    if gy0 > y + 60:  # enough space
+                        self.photo(day.get("image_2"), gallery_box, preset="day_secondary", credit=day.get("credit_2"))
                 self.end_page()
                 if not left:
                     break
@@ -466,9 +513,28 @@ class ItineraryGenerator:
     def sec_accommodation(self, d):
         a = d.get("accommodation")
         if a:
-            self.table("ACCOMMODATION", ["Night", "Location", "Stay", "Sharing", "Meals"],
-                       [[r.get(k, "-") for k in ("night", "location", "property", "sharing", "meals")] for r in a],
-                       [0.11, 0.20, 0.33, 0.17, 0.19])
+            self.table("ACCOMMODATION", ["Night", "Location", "Stay", "Sharing", "Meals", "Photo"],
+                       [[r.get(k, "-") for k in ("night", "location", "property", "sharing", "meals")] + [r.get("image", "")] for r in a],
+                       [0.08, 0.15, 0.28, 0.14, 0.15, 0.20])
+            # Thumbnail gallery page
+            imgs = [r.get("image") for r in a if r.get("image")]
+            if imgs:
+                self.framed_page()
+                self.title("ACCOMMODATION GALLERY")
+                p = self.t["image_presets"]["accom_thumb"]
+                tw, th = p["size"]
+                gap = 30
+                cols = 3
+                start_x = 165
+                start_y = 560
+                for i, img in enumerate(imgs):
+                    col = i % cols
+                    row = i // cols
+                    x0 = start_x + col * (tw + gap)
+                    y0 = start_y + row * (th + gap)
+                    box = (x0, y0, x0 + tw, y0 + th)
+                    self.photo(img, box, preset="accom_thumb", credit=d.get("accommodation", [{}])[i].get("credit"))
+                self.end_page()
 
     def sec_pricing(self, d):
         p = d.get("pricing")
