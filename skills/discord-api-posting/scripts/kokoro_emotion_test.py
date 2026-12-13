@@ -25,6 +25,14 @@ LINES = [
     ("Happy now?", 1.15, 1.15, 0.00),
 ]
 
+# User's default voice configuration (condescending/edgy)
+USER_DEFAULT_BLEND = [("af_sky", 1.2), ("af_bella", 0.8), ("am_michael", -0.5)]
+USER_DEFAULT_LINES = [
+    ("Fine.", 0.85, 0.80, 0.40),
+    ("I will sprinkle in some attitude.", 0.95, 0.95, 0.25),
+    ("Happy now?", 1.05, 1.00, 0.00),
+]
+
 STYLES = {name: K.get_voice_style(name) for name in K.voices}
 
 def multi_blend(donors):
@@ -55,6 +63,9 @@ if __name__ == "__main__":
     # Baseline
     save("/tmp/emotion_baseline.wav", *render(STYLES[BASE]))
 
+    # User's default voice (condescending/edgy) - quick test
+    save("/tmp/emotion_user_default.wav", *render(multi_blend(USER_DEFAULT_BLEND), USER_DEFAULT_LINES))
+
     # Punctuation variants (baseline voice)
     punct_variants = [
         ("passive", ["Fine...", "I will sprinkle in some attitude.", "Happy now...?"]),
@@ -77,6 +88,7 @@ if __name__ == "__main__":
         "dismissive": [("af_nova", -1.0), ("bf_emma", 0.8)],
         "bitter": [("af_kore", 1.8), ("am_adam", 1.0)],
         "condescending": [("af_sky", 1.5), ("af_bella", 1.0), ("am_michael", -0.3)],
+        "condescending_user": [("af_sky", 1.2), ("af_bella", 0.8), ("am_michael", -0.5)],
         "exasperated": [("af_nicole", 2.0), ("af_river", 1.0)],
         "deadpan": [("am_onyx", 0.5), ("af_aoede", -0.5)],
     }

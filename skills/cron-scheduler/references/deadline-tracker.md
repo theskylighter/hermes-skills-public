@@ -105,8 +105,33 @@ done
 - Uses `printf` with format strings (avoids `printf --` issues)
 - Timezone locked to Asia/Kolkata via `export TZ`
 
-### 3. Cron job: 3×/day at 09:00, 14:00, 19:00 IST
+### 3. Cron job: Adaptive Frequency (Smart Tracker)
 
+**Recommended: Adaptive 30-min cron** — fires every 30 minutes but only notifies based on urgency of the closest deadline:
+
+```python
+cronjob_manage(action='create',
+  name='Smart Deadline Tracker',
+  schedule='*/30 * * * *',
+  deliver='discord:SNOWFLAKE_ID_PLACEHOLDER,discord:SNOWFLAKE_ID_PLACEHOLDER',
+  script='deadlines_smart_report.sh',
+  no_agent=True,
+  timezone='Asia/Kolkata')
+```
+
+**Script:** `deadlines_smart_report.sh` (in `~/.hermes/scripts/`) — reads `deadlines.tsv`, tracks last-notification timestamps in `.deadlines_state.json`, and only outputs when the closest deadline crosses its urgency threshold.
+
+**Adaptive intervals** (based on days until closest deadline):
+
+| Closest Deadline | Notification Interval |
+|------------------|----------------------|
+| **Today** (0 days) | Every 30 min |
+| **Tomorrow** (1 day) | Every 2 hours |
+| **Within 3 days** | Every 4 hours |
+| **Within 7 days** | Every 8 hours |
+| **Beyond 7 days** | Daily (24h) |
+
+**Legacy: Fixed 3×/day** (still works, but less responsive):
 ```python
 cronjob_manage(action='create',
   name='Deadline tracker',
