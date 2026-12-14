@@ -26,6 +26,7 @@ ladder, cheapest first.
 3. Jina Reader      — only if JINA_API_KEY is set  (live server-side render)
 4. API-first pivot  — look for /api/, /graphql, .json, or RSS on the same host
 5. Real browser     — browser tool as the last, most expensive resort
+6. User's local authenticated browser — computer-use on user's logged-in session (social media privacy gates)
 ```
 
 Run it in one shot with the bundled script:
@@ -128,6 +129,27 @@ rejects them automatically; reject them manually too:
 Detection heuristics the script applies: body under a per-route byte floor;
 meta-refresh/JS-redirect stubs whose target is the original host; interstitial
 titles ("Just a moment", "Redirecting", "Google Search", "Attention Required").
+
+## Social Media Privacy Gates (Instagram, TikTok, LinkedIn, X)
+
+Some platforms enforce **approval-based visibility** rather than paywalls/WAFs:
+
+- **Instagram "account has set limits"**: Content visible only to approved followers. Archives/proxies CANNOT bypass — the content was never publicly crawlable.
+- **"Cross button" login modals**: The dismissible "Not now" / × button ONLY appears when the browser session is ALREADY logged in as an approved follower. Fresh sessions hit a hard wall.
+- **Engagement-gated content**: Creators gate full content behind "comment X" or "DM me" tactics — the public caption is a teaser.
+
+**Working approach for approval-gated content**:
+
+```
+1. Ask user to unlock their desktop session (if using computer-use)
+2. Use computer-use tools on user's LOCAL logged-in browser (Zen, Chrome, etc.)
+3. Navigate to the URL in their authenticated session
+4. Extract content via accessibility tree / DOM read
+```
+
+This is the ONLY reliable method for follower-only/approval-gated social content.
+Do not waste attempts on archives, proxies, or API pivots — the data never left
+the platform's authenticated perimeter.
 
 ## Proxy relays: don't
 

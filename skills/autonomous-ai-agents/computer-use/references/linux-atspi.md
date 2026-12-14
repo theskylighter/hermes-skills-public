@@ -131,6 +131,7 @@ Don't trust "code accepted" (no error) = discount applied.
 | Typed text appends instead of replaces | Clear with `<ctrl>a<backspace>` first |
 | AT-SPI tree shows old value after typing | Tree caches React state; trust action was sent |
 | Element index stale after state change | Re-query tree with `get_app_state` after each action |
+| Desktop session is locked (lock screen showing) | `activate_window` returns `ok: false`, `focused: false`; screenshots show lock screen. **Fix**: User must unlock session first. No tool can bypass OS lock screen. Verify session is unlocked before attempting automation. |
 
 ## Example: discount code entry
 
