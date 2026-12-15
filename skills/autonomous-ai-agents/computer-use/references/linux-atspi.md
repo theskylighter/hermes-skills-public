@@ -132,6 +132,7 @@ Don't trust "code accepted" (no error) = discount applied.
 | AT-SPI tree shows old value after typing | Tree caches React state; trust action was sent |
 | Element index stale after state change | Re-query tree with `get_app_state` after each action |
 | Desktop session is locked (lock screen showing) | `activate_window` returns `ok: false`, `focused: false`; screenshots show lock screen. **Fix**: User must unlock session first. No tool can bypass OS lock screen. Verify session is unlocked before attempting automation. |
+| Session auto-locks frequently (GDM on Niri) | GNOME gsettings don't control GDM lock. **Fix**: Install `swayidle` with long timeouts (24h+) and add to niri config `spawn-at-startup "swayidle" "-w" "timeout" "86400" "" "timeout" "172800" "" "timeout" "259200" "" "before-sleep" ""`. Niri config typically at `~/.config/niri/config.kdl` or `~/dotfiles/.config/niri/config.kdl`. |
 
 ## Example: discount code entry
 
@@ -152,3 +153,117 @@ press_key(key="BackSpace")
 type_text(text="FRACTION15")
 perform_action(action="press", element_index=248)
 ```
+
+## Media control on lock screen (GDM/Niri)
+
+**The GDM lock screen exposes a media player widget in the top bar** that shows current track and play/pause state. It responds to global media keys via `press_key` (ydotool):
+
+```python
+# Space = play/pause toggle (works even on lock screen)
+press_key(key="Space")
+
+# Other media keys (if ydotool supports them)
+press_key(key="XF86AudioPlay")
+press_key(key="XF86AudioPause")
+press_key(key="XF86AudioNext")
+press_key(key="XF86AudioPrev")
+```
+
+**Verification**: Screenshot the lock screen and check the media widget — pause bars (`||`) = playing, play triangle (`▶`) = paused.
+
+**Remote unlock via SSH + Tailscale** (when physical access unavailable):
+```bash
+# From remote machine
+tailscale ip -4  # get machine IP
+ssh user@<tailscale-ip>
+loginctl list-sessions
+loginctl unlock-session <SESSION_ID>  # session with Type=wayland, Seat=seat0
+```
+
+Requires polkit rule for `org.freedesktop.login1.unlock-session`:
+```bash
+sudo tee /etc/polkit-1/rules.d/50-unlock-session.rules <<'EOF'
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.login1.unlock-session" &&
+        subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
+EOF
+```
+
+## DMS (Dux Modular Shell) lock screen & idle management
+
+**When the user runs DMS as their shell** (Wayland compositor with DMS greeter), the lock screen is managed by DMS, not GDM/swayidle. Idle timeouts are configured in DMS settings:
+
+**Config location:** `~/.config/dms/settings.json` (or `~/dotfiles/.config/dms/settings.json` if dotfile-managed)
+
+**Key settings to disable auto-lock:**
+```json
+"acLockTimeout": 0,
+"batteryLockTimeout": 0,
+```
+- `acLockTimeout`: seconds before lock on AC power (default 1800 = 30 min)
+- `batteryLockTimeout`: seconds before lock on battery (default 600 = 10 min)
+- Set to `0` to disable entirely
+
+**Apply changes:** Restart DMS service
+```bash
+systemctl --user restart dms
+```
+
+**DMS lock screen media widget** also responds to `press_key(key="Space")` for play/pause (same as GDM). Screenshot verification works the same way.
+
+**DMS config reload** (if service restart not needed):
+```bash
+dms ipc call lock lock  # test lock
+dms ipc call lock unlock  # unlock
+```
+
+## MPRIS media control via playerctl (browser-agnostic)
+
+**When automating media playback on Linux** (Spotify, Firefox, Chrome, mpv, etc.), use `playerctl` via MPRIS/DBus instead of AT-SPI or global keys. Works regardless of which app has focus, works on lock screen, and doesn't require window focus.
+
+```bash
+# List available players
+playerctl -l
+
+# Control specific player (e.g., firefox.instance_1_7928)
+playerctl -p firefox.instance_1_7928 pause
+playerctl -p firefox.instance_1_7928 play
+playerctl -p firefox.instance_1_7928 next
+playerctl -p firefox.instance_1_7928 previous
+playerctl -p firefox.instance_1_7928 status
+```
+
+**Common players on this system:**
+- `firefox.instance_*` — Firefox (including Spotify Web Player)
+- `spotify` — Spotify desktop app
+- `mpv` — mpv player
+- `chromium.instance_*` — Chrome/Chromium-based browsers
+
+**Verification:** `playerctl status` returns `Playing` or `Paused` — reliable confirmation without screenshot.
+
+**Why prefer playerctl over global keys:**
+- Targets specific player instance (multiple players can run simultaneously)
+- No focus/window management needed
+- Works via DBus/MPRIS — reliable even when app is minimized or on another workspace
+- Scriptable for batch operations
+
+**When to use global keys (Space/XF86AudioPlay) instead:**
+- Only one media player running and you want simplest approach
+- Lock screen media widget (GDM/DMS) — responds to global keys
+- Player doesn't expose MPRIS interface
+
+## Niri config locations for dotfile-managed setups
+
+Users managing configs with tools like DMS (Dotfile Management System), stow, or chezmoi often place niri config outside `~/.config/niri/`. Common locations:
+
+| Setup | Typical config path |
+|-------|---------------------|
+| Standard | `~/.config/niri/config.kdl` |
+| DMS / stow / dotfiles repo | `~/dotfiles/.config/niri/config.kdl` |
+| chezmoi | `~/.local/share/chezmoi/dot_config/niri/config.kdl` |
+| NixOS / home-manager | `/etc/niri/config.kdl` or flake-managed |
+
+**Always check `ls -la ~/.config/niri` first** — if it's a symlink, follow it to find the real config. The `spawn-at-startup` entries for idle daemons (swayidle) must go in the actual config file niri reads.
